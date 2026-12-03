@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import asyncio
+import ctypes
+import time
 from abc import ABC, abstractmethod
+from ctypes import Structure, byref, c_char_p, c_int, c_ubyte, c_uint16, c_uint32, c_uint64, c_void_p, create_string_buffer, sizeof
 from dataclasses import dataclass
 
 from winrt.windows.devices.bluetooth import BluetoothCacheMode, BluetoothDevice
@@ -199,13 +202,180 @@ class WinRTRfcommSession:
         self._device = None
 
 
+# ---------------------------------------------------------------------------
+# Native Win32 Winsock AF_BTH raw RFCOMM channel session (for non-SDP channels
+# such as Bose BMAP Channel 8 / Channel 2)
+# ---------------------------------------------------------------------------
+
+AF_BTH = 32
+SOCK_STREAM = 1
+BTHPROTO_RFCOMM = 3
+SOL_SOCKET = 0xFFFF
+SO_SNDTIMEO = 0x1005
+SO_RCVTIMEO = 0x1006
+INVALID_SOCKET = ctypes.c_size_t(-1).value
+
+
+class _BTH_GUID(Structure):
+    _fields_ = [
+        ("Data1", c_uint32),
+        ("Data2", c_uint16),
+        ("Data3", c_uint16),
+        ("Data4", c_ubyte * 8),
+    ]
+
+
+class _SOCKADDR_BTH(Structure):
+    _pack_ = 1
+    _fields_ = [
+        ("addressFamily", c_uint16),
+        ("btAddr", c_uint64),
+        ("serviceClassId", _BTH_GUID),
+        ("port", c_uint32),
+    ]
+
+
+_ws2_initialized = False
+try:
+    _ws2 = ctypes.WinDLL("ws2_32.dll")
+    _ws2.WSAStartup.argtypes = [c_uint16, c_void_p]
+    _ws2.WSAStartup.restype = c_int
+    _ws2.socket.argtypes = [c_int, c_int, c_int]
+    _ws2.socket.restype = ctypes.c_size_t
+    _ws2.connect.argtypes = [ctypes.c_size_t, c_void_p, c_int]
+    _ws2.connect.restype = c_int
+    _ws2.send.argtypes = [ctypes.c_size_t, c_char_p, c_int, c_int]
+    _ws2.send.restype = c_int
+    _ws2.recv.argtypes = [ctypes.c_size_t, c_char_p, c_int, c_int]
+    _ws2.recv.restype = c_int
+    _ws2.setsockopt.argtypes = [ctypes.c_size_t, c_int, c_int, c_void_p, c_int]
+    _ws2.setsockopt.restype = c_int
+    _ws2.closesocket.argtypes = [ctypes.c_size_t]
+    _ws2.closesocket.restype = c_int
+    _ws2.WSAGetLastError.argtypes = []
+    _ws2.WSAGetLastError.restype = c_int
+except OSError:
+    _ws2 = None
+
+
+def _ensure_wsa() -> None:
+    global _ws2_initialized
+    if _ws2 is not None and not _ws2_initialized:
+        buf = create_string_buffer(512)
+        _ws2.WSAStartup(0x0202, buf)
+        _ws2_initialized = True
+
+
+class WinsockRfcommSession:
+    """Async-friendly persistent raw RFCOMM socket via ws2_32.dll AF_BTH."""
+
+    def __init__(self, mac: str, channels: tuple[int, ...], connect_timeout_ms: int = 2500) -> None:
+        self.mac = normalize_mac(mac)
+        self.channels = channels
+        self.connect_timeout_ms = connect_timeout_ms
+        self._sock: int = INVALID_SOCKET
+        self.connected: bool = False
+        self.matched_channel: int = 0
+        self.matched_uuid: str = ""
+
+    def _open_sync(self) -> None:
+        if _ws2 is None:
+            raise ConnectionError("ws2_32.dll unavailable")
+        _ensure_wsa()
+        addr_int = int(self.mac, 16)
+        last_err = 0
+        for ch in self.channels:
+            sock = _ws2.socket(AF_BTH, SOCK_STREAM, BTHPROTO_RFCOMM)
+            if sock == INVALID_SOCKET:
+                last_err = _ws2.WSAGetLastError()
+                continue
+            to = c_uint32(self.connect_timeout_ms)
+            _ws2.setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, byref(to), sizeof(to))
+            _ws2.setsockopt(sock, SOL_SOCKET, SO_SNDTIMEO, byref(to), sizeof(to))
+            sa = _SOCKADDR_BTH(addressFamily=AF_BTH, btAddr=addr_int, port=int(ch))
+            rc = _ws2.connect(sock, byref(sa), sizeof(sa))
+            if rc == 0:
+                self._sock = sock
+                self.matched_channel = ch
+                self.connected = True
+                return
+            last_err = _ws2.WSAGetLastError()
+            _ws2.closesocket(sock)
+        raise ConnectionError(f"RFCOMM channel connect failed (channels={self.channels}, WSAError={last_err})")
+
+    async def open(self) -> "WinsockRfcommSession":
+        if self.connected and self._sock != INVALID_SOCKET:
+            return self
+        loop = asyncio.get_running_loop()
+        await loop.run_in_executor(None, self._open_sync)
+        return self
+
+    def _send_sync(self, payload: bytes) -> None:
+        if not self.connected or self._sock == INVALID_SOCKET or _ws2 is None:
+            raise ConnectionError("Winsock RFCOMM not connected")
+        sent = _ws2.send(self._sock, payload, len(payload), 0)
+        if sent <= 0:
+            err = _ws2.WSAGetLastError()
+            self.close()
+            raise ConnectionError(f"Winsock RFCOMM send failed (WSAError={err})")
+
+    async def send(self, payload: bytes) -> None:
+        loop = asyncio.get_running_loop()
+        await loop.run_in_executor(None, self._send_sync, payload)
+
+    def _drain_sync(self, total_timeout: float, idle_timeout: float) -> bytes:
+        if not self.connected or self._sock == INVALID_SOCKET or _ws2 is None:
+            return b""
+        buf = bytearray()
+        deadline = time.monotonic() + total_timeout
+        while True:
+            rem = deadline - time.monotonic()
+            if rem <= 0:
+                break
+            slice_ms = max(40, int(min(idle_timeout, rem) * 1000))
+            to = c_uint32(slice_ms)
+            _ws2.setsockopt(self._sock, SOL_SOCKET, SO_RCVTIMEO, byref(to), sizeof(to))
+            chunk = create_string_buffer(512)
+            n = _ws2.recv(self._sock, chunk, 512, 0)
+            if n > 0:
+                buf.extend(chunk.raw[:n])
+            elif n == 0:
+                self.close()
+                break
+            else:
+                err = _ws2.WSAGetLastError()
+                if err == 10060:  # WSAETIMEDOUT (normal idle end)
+                    break
+                self.close()
+                break
+        return bytes(buf)
+
+    async def drain(self, total_timeout: float = 1.0, idle_timeout: float = 0.25) -> bytes:
+        loop = asyncio.get_running_loop()
+        return await loop.run_in_executor(None, self._drain_sync, total_timeout, idle_timeout)
+
+    def close(self) -> None:
+        self.connected = False
+        if self._sock != INVALID_SOCKET and _ws2 is not None:
+            try:
+                _ws2.closesocket(self._sock)
+            except Exception:
+                pass
+        self._sock = INVALID_SOCKET
+
+
 class RfcommPool:
-    """Maintains one persistent RFCOMM socket per device MAC to eliminate WSAEADDRINUSE."""
+    """Maintains one persistent RFCOMM socket (WinRT UUID or Winsock channel) per device MAC."""
 
     def __init__(self) -> None:
-        self._sessions: dict[str, WinRTRfcommSession] = {}
+        self._sessions: dict[str, WinRTRfcommSession | WinsockRfcommSession] = {}
 
-    async def acquire(self, mac: str, candidate_uuids: tuple[str, ...]) -> WinRTRfcommSession:
+    async def acquire(
+        self,
+        mac: str,
+        candidate_uuids: tuple[str, ...] = (),
+        channels: tuple[int, ...] = (),
+    ) -> WinRTRfcommSession | WinsockRfcommSession:
         norm = normalize_mac(mac)
         existing = self._sessions.get(norm)
         if existing is not None and existing.connected:
@@ -213,6 +383,17 @@ class RfcommPool:
         if existing is not None:
             existing.close()
             self._sessions.pop(norm, None)
+
+        # Prefer direct Winsock RFCOMM channels first when specified (e.g. Bose ch 8 / ch 2)
+        if channels:
+            try:
+                ws_sess = WinsockRfcommSession(norm, channels)
+                await ws_sess.open()
+                self._sessions[norm] = ws_sess
+                return ws_sess
+            except Exception:
+                if not candidate_uuids:
+                    raise
 
         sess = WinRTRfcommSession(norm, candidate_uuids)
         await sess.open()

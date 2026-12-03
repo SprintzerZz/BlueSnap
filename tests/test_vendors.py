@@ -5,11 +5,16 @@ from __future__ import annotations
 from bluesnap.core.vendors import parse_ble_vendor_advertisement
 from bluesnap.core.vendors.apple import APPLE_COMPANY_ID, parse_apple_continuity
 from bluesnap.core.vendors.bose import (
+    BLK_AUDIO_MODES,
     BLK_SETTINGS,
     BLK_STATUS,
+    DIALECT_ANR,
+    DIALECT_AUDIO_MODES,
+    DIALECT_CNC,
     FN_ANR_LEGACY,
     FN_BATTERY,
-    FN_CNC_MODERN,
+    FN_CNC,
+    FN_CURRENT_MODE,
     OP_STATUS,
     build_bmap_packet,
     parse_bmap_stream,
@@ -96,21 +101,30 @@ def test_huawei_real_freebuds5_capture() -> None:
 
 
 def test_bose_bmap_battery_and_anc() -> None:
+    # 1. Legacy QC35 single-byte battery + ANR [0x01 0x06]
     stream = (
         build_bmap_packet(BLK_STATUS, FN_BATTERY, OP_STATUS, bytes([85]))
         + build_bmap_packet(BLK_SETTINGS, FN_ANR_LEGACY, OP_STATUS, bytes([0x01]))
     )
     frames = parse_bmap_stream(stream)
-    bat, anc, modern = parse_bose_telemetry(frames)
+    bat, anc, dialect = parse_bose_telemetry(frames)
     assert bat is not None and bat.level == 85 and bat.protocol_label == "Bose BMAP"
     assert anc == AncMode.ANC
-    assert modern is False
+    assert dialect == DIALECT_ANR
 
-    # Modern QC Ultra / NC700 CNC level 10 (Aware / Transparency)
-    stream2 = build_bmap_packet(BLK_SETTINGS, FN_CNC_MODERN, OP_STATUS, bytes([10, 1]))
-    _, anc2, modern2 = parse_bose_telemetry(parse_bmap_stream(stream2))
+    # 2. NC700 CNC [0x01 0x05] 3-byte STATUS (steps=11, 10-level=10 -> Aware, enabled=1)
+    stream2 = build_bmap_packet(BLK_SETTINGS, FN_CNC, OP_STATUS, bytes([11, 10, 1]))
+    _, anc2, dialect2 = parse_bose_telemetry(parse_bmap_stream(stream2))
     assert anc2 == AncMode.TRANSPARENCY
-    assert modern2 is True
+    assert dialect2 == DIALECT_CNC
+
+    # 3. Real Bose QC Earbuds (0x402F) AudioModes [0x1F 0x03] + 4-byte component L/R battery
+    raw_0x402f = bytes.fromhex("02 02 03 08 64 ff ff 01 62 ff ff 02 1f 03 03 01 01")
+    bat3, anc3, dialect3 = parse_bose_telemetry(parse_bmap_stream(raw_0x402f))
+    assert bat3 is not None and bat3.left == 100 and bat3.right == 98
+    assert bat3.format_short() == "L 100% · R 98%"
+    assert anc3 == AncMode.TRANSPARENCY
+    assert dialect3 == DIALECT_AUDIO_MODES
 
 
 def test_sony_mdr_framing_battery_and_anc() -> None:

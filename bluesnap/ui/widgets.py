@@ -516,18 +516,19 @@ class PairedDeviceCard(QFrame):
             card_vbox.addWidget(anc_bar)
 
     def _format_status(self) -> tuple[str, str]:
+        has_vendor = bool(self.device.vendor_label and self.device.vendor_label not in ("PnP", "BLE GATT"))
         proto_tag = (
             "BLE"
             if self.device.protocol == DeviceProtocol.BLE
             else ("双模" if self.device.protocol == DeviceProtocol.DUAL else ("音频" if self.device.is_audio else "经典"))
         )
         if self.device.state == ConnectionState.CONNECTED:
-            return f"已连接 · {proto_tag}", self._palette.success
+            return ("已连接" if has_vendor else f"已连接 · {proto_tag}"), self._palette.success
         if self.device.state == ConnectionState.CONNECTING:
             return "正在快速连接...", self._palette.accent
         if self.device.state == ConnectionState.DISCONNECTING:
             return "正在断开...", self._palette.text_secondary
-        return f"已配对 · {proto_tag}", self._palette.text_muted
+        return ("已配对" if has_vendor else f"已配对 · {proto_tag}"), self._palette.text_muted
 
     def _open_menu(self) -> None:
         menu = QMenu(self)
