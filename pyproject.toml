@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bluesnap"
+version = "0.1.0"
+description = "Fast Windows Bluetooth tray flyout with dual-stack streaming scan, one-click KS audio connect, and multi-protocol battery monitor."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "PySide6>=6.7.0",
+    "winrt-runtime>=2.0.0",
+    "winrt-Windows.Foundation>=2.0.0",
+    "winrt-Windows.Foundation.Collections>=2.0.0",
+    "winrt-Windows.Storage.Streams>=2.0.0",
+    "winrt-Windows.Devices.Bluetooth>=2.0.0",
+    "winrt-Windows.Devices.Bluetooth.Advertisement>=2.0.0",
+    "winrt-Windows.Devices.Bluetooth.GenericAttributeProfile>=2.0.0",
+    "winrt-Windows.Devices.Bluetooth.Rfcomm>=2.0.0",
+    "winrt-Windows.Devices.Enumeration>=2.0.0",
+    "winrt-Windows.Devices.Radios>=2.0.0",
+    "winrt-Windows.Media.Audio>=2.0.0",
+    "winrt-Windows.Networking>=2.0.0",
+    "winrt-Windows.Networking.Sockets>=2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pyinstaller>=6.0.0",
+]
+
+[project.gui-scripts]
+bluesnap = "bluesnap.main:main"
+
+[tool.setuptools.packages.find]
+include = ["bluesnap*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
