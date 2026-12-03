@@ -1,8 +1,11 @@
 # BlueSnap
 
 <p align="center">
-  <strong>极速 Windows 11 蓝牙托盘快捷浮窗 · 多厂商 TWS 分耳电量与一键降噪控制</strong><br/>
-  <em>Fast Windows 11 Bluetooth Tray Flyout with One-Click KS Audio Connect, Multi-Protocol Battery & Native TWS ANC Control</em>
+  <strong>English</strong> · <a href="README_zh.md">简体中文</a>
+</p>
+
+<p align="center">
+  <strong>Fast Windows 11 Bluetooth Tray Flyout · Multi-Protocol Battery Monitor & Native TWS ANC Control</strong>
 </p>
 
 <p align="center">
@@ -18,50 +21,52 @@
 
 ---
 
-## 为什么做 BlueSnap？
+## Why BlueSnap?
 
-Windows 原生蓝牙在日常使用中长期存在几个高频痛点：
-- **打开慢、扫描慢**：系统设置串行执行 Classic Inquiry + SDP + 名称解析，列表经常转圈卡顿。
-- **连接繁琐**：切换耳机需要钻进三层「设置 → 蓝牙和其他设备」，且经常不自动切换音频输出。
-- **电量藏得深且不准**：系统 PnP 电量常常滞后，看不到 TWS 耳机的 **左耳 / 右耳 / 充电盒独立电量**，桌面端也无法像手机一样一键切降噪。
+Windows' built-in Bluetooth experience suffers from several daily frustrations:
+- **Slow opening & scanning**: Windows Settings runs serial Classic Inquiry + SDP + name resolution, causing noticeable stalls.
+- **Clunky switching**: Connecting or disconnecting headphones requires clicking three levels deep into *Settings → Bluetooth & devices*, and default audio output often fails to switch automatically.
+- **Hidden & incomplete battery readings**: System PnP battery levels frequently go stale, TWS earbuds do not show **Left / Right / Charging Case** breakdown, and there is no native desktop toggle for ANC / Transparency modes.
 
-**BlueSnap** 通过原生 Win32 / Core Audio COM / WinRT 协议栈解决上述全部痛点，提供 EarTrumpet 风格的任务栏托盘秒开体验：
+**BlueSnap** solves these pain points directly via native Win32, Core Audio COM, and WinRT APIs in a snappy EarTrumpet-style system tray flyout.
 
-### 核心特性
+### Key Features
 
-- **<100ms 列表秒开 + 双栈流式扫描**
-  - 使用 `IssueInquiry:=False` 缓存查询 + `PairedStateWatcher` 实时事件监听，打开浮窗瞬间展示所有已配对 Classic / BLE 设备。
-  - 扫描页并行监听 Active BLE 广播与 Classic/BLE AEP，按 RSSI 信号强度流式排序，一键过滤无名干扰广播并直接配对。
-- **Core Audio 内核流（KS）一键秒连**
-  - 通过 `IMMDeviceEnumerator` → `IDeviceTopology` → `IKsControl` 直发 `KSPROPSETID_BtAudio`（`KSPROPERTY_ONESHOT_RECONNECT` / `DISCONNECT`），免进系统设置、不破坏服务绑定；连接后自动通过 `IPolicyConfig` 切换 Windows 默认播放设备。
-- **四层融合精准电量 + 任务栏圆环电量图标**
-  - 优先级融合：**厂商 RFCOMM 原生协议** → **BLE 厂商广播后台被动监听** → **Win32 SetupAPI `DEVPKEY_Bluetooth_Battery`（~15ms）** → **WinRT BLE GATT `0x180F`（指数退避）**。
-  - 任务栏托盘实时绘制高分圆环进度条 + 精确数字电量，支持低电量桌面提醒与 `WM_POWERBROADCAST` 休眠唤醒自动刷新。
-- **常驻复用 RFCOMM 长连接池（`RfcommPool`）**
-  - 每台已连耳机维护 1 条带独立后台读协程的 WinRT `StreamSocket`，彻底避免高频轮询或连续切换降噪时的 `WSAEADDRINUSE` 端口占用与超时断连。
-- **原生 Windows 11 Fluent 外观**
-  - 原生 DWM 圆角 + 1px 细边阴影（零外圈毛玻璃白边），支持深色 / 浅色 / 跟随系统主题、设备置顶、托盘右键快捷菜单与无黑框开机静默自启动。
+- **<100ms Instant Open + Dual-Stack Streaming Scan**
+  - Uses `IssueInquiry:=False` cached paired enumeration + real-time WinRT `DeviceWatcher` events to open the paired list instantaneously.
+  - Parallel Active BLE Advertisement + Classic/BLE AEP discovery streams nearby devices in milliseconds sorted by RSSI, with one-click unnamed broadcast filtering and direct WinRT Custom Pairing.
+- **One-Click Core Audio Kernel Streaming (KS) Connect**
+  - Walks `IMMDeviceEnumerator` → `IDeviceTopology` → `IKsControl` to send `KSPROPSETID_BtAudio` (`KSPROPERTY_ONESHOT_RECONNECT` / `DISCONNECT`) straight to the Bluetooth audio driver—no Settings menus and no broken service bindings.
+  - Automatically switches the Windows default playback endpoint via `IPolicyConfig` once the audio device connects.
+- **4-Layer Battery Fusion + Dynamic Taskbar Ring Icon**
+  - Priority fusion across: **Native Vendor RFCOMM Protocols** → **Passive BLE Vendor Advertisements** → **Win32 SetupAPI `DEVPKEY_Bluetooth_Battery` (~15ms)** → **WinRT BLE GATT `0x180F` (exponential backoff)**.
+  - Renders a crisp high-DPI circular progress gauge + numeric percentage directly on the Windows taskbar icon, with low-battery desktop notifications and `WM_POWERBROADCAST` wake-from-sleep auto-refresh.
+- **Persistent RFCOMM Connection Pool (`RfcommPool`)**
+  - Maintains a single reusable WinRT `StreamSocket` per connected headset with a dedicated background reader task (`asyncio.Queue`), eliminating `WSAEADDRINUSE` port contention and timeout-induced socket teardown during rapid ANC toggles or periodic polling.
+- **Native Windows 11 Fluent Look & Feel**
+  - Opaque edge-to-edge frameless flyout using native Windows 11 DWM rounded corners (`DWMWA_WINDOW_CORNER_PREFERENCE`) and 1px hairline border (`DWMWA_BORDER_COLOR`) with zero frosted glass halo.
+  - Supports Dark / Light / System themes, pinned favorite devices, right-click quick connect menu, and silent zero-console Windows startup (`HKCU\...\Run`).
 
 ---
 
-## 支持的主流耳机 / TWS 厂商协议
+## Supported Mainstream Headphone / TWS Vendor Protocols
 
-| 品牌 / 生态 | 传输方式与协议 | 支持能力 |
+| Brand / Ecosystem | Transport & Protocol | Capabilities |
 | :--- | :--- | :--- |
-| **华为 / 荣耀**（FreeBuds 3/4/5/6, Pro 系列, 4i/5i/6i, SE, FreeClip） | WinRT RFCOMM SPP (`0x5A` + CRC16/XMODEM) | 左/右耳/充电盒独立电量、充电状态、**一键切换降噪 / 轻度降噪 / 通透 / 关闭**（自动区分半入耳与入耳型号） |
-| **Bose**（QC35/45/Ultra, NC700, QC Earbuds, SoundLink） | WinRT RFCOMM BMAP (`DECA-FADE-...-DECACAFF`) | 精准电量、兼容 QC35 Legacy ANR 与 NC700/QC Ultra CNC **一键降噪切换** |
-| **索尼 Sony**（WH/WF-1000XM3/4/5, LinkBuds, WH-CH, ULT WEAR） | WinRT RFCOMM MDR v1 & v2 (`0x3E..0x3C`) | 头戴单电 / 分耳+充电盒电量与充电状态、**一键切换降噪 / 环境声 / 关闭** |
-| **苹果 Apple & Beats**（AirPods 1/2/3/4/Pro 1/2/Max, Beats 20+ 型号） | BLE Continuity `0x004C / 0x07` 后台被动监听 | 免连接自动识别精确型号、左/右耳/充电盒独立电量与充电图标 |
-| **三星 Samsung**（Galaxy Buds / Buds+ / Live / Pro / Buds2 / FE / Buds3） | WinRT RFCOMM SPP (`0xFD..0xDD` + CRC16) | 左/右耳/充电盒独立电量、**一键切换降噪 / 环境音 / 关闭** |
-| **Anker Soundcore**（Q30/Q35/Q45, Space One, Liberty, Life P3） | WinRT RFCOMM SPP (`0x08 0xEE`) | 实时电量与 **一键切换降噪 / 通透 / 正常** |
-| **Google Fast Pair / 小米**（Pixel Buds, Nothing, JBL, OnePlus, Redmi） | BLE Service Data `0xFE2C` / 广播 `0x038F` | 免连接后台解析左/右耳/充电盒电量与充电状态 |
-| **通用蓝牙外设**（罗技键鼠、机械键盘、手柄、普通蓝牙耳机） | Win32 `DEVPKEY_Bluetooth_Battery` + BLE GATT `0x180F` | 毫秒级 PnP 电量读取 + BLE GATT 实时兜底 |
+| **Huawei / Honor** (FreeBuds 3/4/5/6, Pro series, 4i/5i/6i, SE, FreeClip) | WinRT RFCOMM SPP (`0x5A` + CRC16/XMODEM) | Left / Right / Case battery, charging flags, **one-click Balanced ANC / Light ANC / Transparency / Off** (auto-adapts open-fit vs. in-ear models) |
+| **Bose** (QC35/45/Ultra, NC700, QC Earbuds, SoundLink) | WinRT RFCOMM BMAP (`DECA-FADE-...-DECACAFF`) | Accurate battery reading, legacy QC35 ANR & modern NC700/QC Ultra CNC **one-click ANC switching** |
+| **Sony** (WH/WF-1000XM3/4/5, LinkBuds, WH-CH, ULT WEAR) | WinRT RFCOMM MDR v1 & v2 (`0x3E..0x3C`) | Single / Left+Right+Case battery & charging flags, **one-click ANC / Ambient / Off** |
+| **Apple & Beats** (AirPods 1/2/3/4/Pro 1/2/Max, 20+ Beats models) | Passive BLE Continuity (`0x004C / 0x07`) | Zero-connection exact model detection, Left / Right / Case battery & charging badges |
+| **Samsung** (Galaxy Buds / Buds+ / Live / Pro / Buds2 / FE / Buds3) | WinRT RFCOMM SPP (`0xFD..0xDD` + CRC16) | Left / Right / Case battery, **one-click ANC / Ambient / Off** |
+| **Anker Soundcore** (Q30/Q35/Q45, Space One, Liberty, Life P3) | WinRT RFCOMM SPP (`0x08 0xEE`) | Battery level & **one-click ANC / Transparency / Normal** |
+| **Google Fast Pair / Xiaomi** (Pixel Buds, Nothing, JBL, OnePlus, Redmi) | BLE Service Data `0xFE2C` / Adv `0x038F` | Passive zero-connection Left / Right / Case battery & charging status |
+| **General Bluetooth Peripherals** (Logitech mice, keyboards, controllers) | Win32 `DEVPKEY_Bluetooth_Battery` + BLE GATT `0x180F` | Sub-20ms native PnP battery reading + live BLE GATT fallback |
 
 ---
 
-## 快速开始
+## Quick Start
 
-### 1. 环境准备（Windows 10 2004+ / Windows 11，Python 3.11+）
+### 1. Setup (Windows 10 2004+ / Windows 11, Python 3.11+)
 
 ```powershell
 git clone https://github.com/SprintzerZz/BlueSnap.git
@@ -71,26 +76,26 @@ python -m venv .venv
 .\.venv\Scripts\pip.exe install -e .
 ```
 
-### 2. 启动运行
+### 2. Run
 
 ```powershell
-# 启动并弹出快捷浮窗
+# Launch and show the quick flyout
 .\.venv\Scripts\python.exe -m bluesnap
 
-# 无黑框静默常驻托盘启动
+# Start silently in the system tray (no console window)
 .\.venv\Scripts\pythonw.exe -m bluesnap --minimized
 ```
 
-也可以直接双击项目根目录的 [`start.bat`](./start.bat) 无黑框启动，并在设置页或托盘右键菜单一键开启 **开机静默自启动**。
+You can also double-click [`start.bat`](./start.bat) for zero-console launch, and toggle **Launch silently at Windows startup** from either the Settings tab or the tray right-click menu.
 
-### 3. 打包为单文件 EXE（可选）
+### 3. Build Standalone EXE (Optional)
 
 ```powershell
 .\.venv\Scripts\pip.exe install pyinstaller
 .\.venv\Scripts\pyinstaller.exe --noconsole --onefile --name BlueSnap run.pyw
 ```
 
-### 4. 运行测试
+### 4. Run Tests
 
 ```powershell
 .\.venv\Scripts\pytest.exe -v
@@ -98,17 +103,17 @@ python -m venv .venv
 
 ---
 
-## 致谢与协议参考
+## Acknowledgments & Protocol References
 
-BlueSnap 全部代码为原生 Python 从零编写，以下开源项目公开的 Windows 底层机制与蓝牙私有协议逆向文档为本项目提供了宝贵参考：
+BlueSnap is written from scratch in pure Python. Its Windows API architecture and vendor wire codecs were informed by open protocol documentation from the following community projects:
 
-- [ToothTray](https://github.com/m2jean/ToothTray) & [BTAudioSysTrayTool](https://github.com/jeremyleff/BTAudioSysTrayTool) — Core Audio `KSPROPSETID_BtAudio` 快速连接机制
-- [OpenFreebuds](https://github.com/melianmiko/OpenFreebuds) — Huawei FreeBuds RFCOMM SPP 协议规范
-- [based-connect](https://github.com/Denton-L/based-connect) & [bosectl](https://github.com/aaronsb/bosectl) — Bose BMAP 协议规范
-- [SonyHeadphonesClient](https://github.com/Plutoberth/SonyHeadphonesClient) — Sony MDR v1/v2 协议规范
-- [AirPodsDesktop](https://github.com/SpriteOvO/AirPodsDesktop) — Apple Continuity BLE 广播解析
-- [GalaxyBudsClient](https://github.com/timschneeb/GalaxyBudsClient) — Samsung Galaxy Buds RFCOMM 协议规范
-- [BatteryDock](https://github.com/jorjanion/BatteryDock) & [4MBatteryTray](https://github.com/CanK1906/4MBatteryTray) — Windows PnP 电量与 BLE 指数退避实践
+- [ToothTray](https://github.com/m2jean/ToothTray) & [BTAudioSysTrayTool](https://github.com/jeremyleff/BTAudioSysTrayTool) — Core Audio `KSPROPSETID_BtAudio` fast connect/disconnect
+- [OpenFreebuds](https://github.com/melianmiko/OpenFreebuds) — Huawei FreeBuds RFCOMM SPP protocol specification
+- [based-connect](https://github.com/Denton-L/based-connect) & [bosectl](https://github.com/aaronsb/bosectl) — Bose BMAP protocol specification
+- [SonyHeadphonesClient](https://github.com/Plutoberth/SonyHeadphonesClient) — Sony MDR v1/v2 protocol specification
+- [AirPodsDesktop](https://github.com/SpriteOvO/AirPodsDesktop) — Apple Continuity BLE advertisement decoding
+- [GalaxyBudsClient](https://github.com/timschneeb/GalaxyBudsClient) — Samsung Galaxy Buds RFCOMM protocol specification
+- [BatteryDock](https://github.com/jorjanion/BatteryDock) & [4MBatteryTray](https://github.com/CanK1906/4MBatteryTray) — Windows PnP battery & BLE backoff patterns
 
 ## License
 
