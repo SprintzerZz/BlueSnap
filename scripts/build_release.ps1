@@ -55,14 +55,16 @@ Write-Host "==> Packaging $ZipName" -ForegroundColor Cyan
 Compress-Archive -Path "dist\BlueSnap" -DestinationPath $ZipPath -CompressionLevel Optimal
 
 # 6. Build Inno Setup installer if ISCC is available
-$Iscc = Get-Command "iscc.exe" -ErrorAction SilentlyContinue
-if (-not $Iscc) {
-    $FallbackIscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-    if (Test-Path $FallbackIscc) { $Iscc = Get-Item $FallbackIscc }
+$IsccPath = $null
+$IsccCmd = Get-Command "iscc.exe" -ErrorAction SilentlyContinue
+if ($IsccCmd) {
+    $IsccPath = $IsccCmd.Source
+} elseif (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe") {
+    $IsccPath = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
 }
-if ($Iscc) {
-    Write-Host "==> Building Inno Setup installer" -ForegroundColor Cyan
-    & $Iscc.FullName "/DAppVersion=$Version" "packaging\bluesnap.iss"
+if ($IsccPath) {
+    Write-Host "==> Building Inno Setup installer via $IsccPath" -ForegroundColor Cyan
+    & $IsccPath "/DAppVersion=$Version" "packaging\bluesnap.iss"
     if ($LASTEXITCODE -ne 0) {
         throw "ISCC failed with exit code $LASTEXITCODE"
     }
