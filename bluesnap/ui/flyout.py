@@ -1,4 +1,4 @@
-"""BlueSnap Windows 11 native DWM flyout (4px grid, graphite precision chrome, calm hierarchy)."""
+"""BlueSnap Windows 11 native DWM flyout (4px grid, graphite precision chrome, live bilingual UI)."""
 
 from __future__ import annotations
 
@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 
 from bluesnap.config import ConfigStore, build_startup_command
 from bluesnap.core.service import BlueSnapService
+from bluesnap.i18n import resolve_language, tr
 from bluesnap.models import BluetoothDeviceInfo, DiscoveredDevice
 from bluesnap.ui.theme import (
     apply_dwm_window_chrome,
@@ -47,7 +48,8 @@ PBT_APMRESUMESUSPEND = 0x0007
 class BlueSnapFlyout(QWidget):
     """Native Windows 11 opaque DWM-rounded quick flyout on a strict 4px grid."""
 
-    theme_changed = Signal(object)  # ThemePalette
+    theme_changed = Signal(object)     # ThemePalette
+    language_changed = Signal(str)     # "zh" | "en"
     autostart_changed = Signal(bool)
 
     WIDTH = 416
@@ -58,12 +60,14 @@ class BlueSnapFlyout(QWidget):
         self.service = service
         self.config_store = config_store
         self.palette = current_palette(config_store.config.theme_mode)
+        self.lang = resolve_language(config_store.config.language)
 
         self._devices: list[BluetoothDeviceInfo] = []
         self._scan_results: list[DiscoveredDevice] = []
         self._last_hide_ts: float = 0.0
         self._pinned_window = config_store.config.pin_flyout_window
         self._radio_on: bool = True
+        self._settings_rows: list[tuple[QLabel, QLabel, str, str]] = []
 
         self.setWindowTitle("BlueSnap")
         self.setWindowFlags(Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
@@ -71,7 +75,11 @@ class BlueSnapFlyout(QWidget):
 
         self._build_ui()
         self._apply_theme()
+        self._apply_language()
         self._bind_signals()
+
+    def _t(self, key: str, **kwargs) -> str:
+        return tr(key, self.lang, **kwargs)
 
     def _build_ui(self) -> None:
         outer = QVBoxLayout(self)
@@ -98,7 +106,7 @@ class BlueSnapFlyout(QWidget):
         self.header_led = StatusLedDot(False, self.palette)
         header.addWidget(self.header_led, 0, Qt.AlignVCenter)
 
-        self.conn_meta = QLabel("正在读取")
+        self.conn_meta = QLabel("")
         self.conn_meta.setObjectName("LiveMeta")
         header.addWidget(self.conn_meta)
 
@@ -109,25 +117,21 @@ class BlueSnapFlyout(QWidget):
         icon_group.setSpacing(4)
 
         self.refresh_btn = VectorIconButton("refresh", self.palette, size=32)
-        self.refresh_btn.setToolTip("刷新设备与电量")
         self.refresh_btn.clicked.connect(self._on_manual_refresh)
         icon_group.addWidget(self.refresh_btn)
 
         self.pin_btn = VectorIconButton("pin", self.palette, size=32)
-        self.pin_btn.setToolTip("固定浮窗")
         self.pin_btn.setProperty("active", "true" if self._pinned_window else "false")
         self.pin_btn.clicked.connect(self._toggle_window_pin)
         icon_group.addWidget(self.pin_btn)
 
         self.settings_btn = VectorIconButton("settings", self.palette, size=32)
-        self.settings_btn.setToolTip("设置")
         self.settings_btn.clicked.connect(self._toggle_settings_view)
         icon_group.addWidget(self.settings_btn)
 
         header.addLayout(icon_group)
 
         self.radio_switch = ToggleSwitch(self.palette, checked=True)
-        self.radio_switch.setToolTip("蓝牙开关")
         self.radio_switch.toggled.connect(self.service.toggle_radio)
         header.addWidget(self.radio_switch, 0, Qt.AlignVCenter)
 
@@ -141,14 +145,14 @@ class BlueSnapFlyout(QWidget):
         seg_layout.setContentsMargins(2, 2, 2, 2)
         seg_layout.setSpacing(4)
 
-        self.tab_paired = QPushButton("已配对")
+        self.tab_paired = QPushButton("")
         self.tab_paired.setObjectName("TabBtn")
         self.tab_paired.setFixedHeight(30)
         self.tab_paired.setCursor(Qt.PointingHandCursor)
         self.tab_paired.clicked.connect(lambda: self._switch_page(0))
         seg_layout.addWidget(self.tab_paired, 1)
 
-        self.tab_scan = QPushButton("附近设备")
+        self.tab_scan = QPushButton("")
         self.tab_scan.setObjectName("TabBtn")
         self.tab_scan.setFixedHeight(30)
         self.tab_scan.setCursor(Qt.PointingHandCursor)
@@ -181,7 +185,7 @@ class BlueSnapFlyout(QWidget):
         self.settings_page = self._build_settings_page()
         self.stack.addWidget(self.settings_page)
 
-        # ---- Footer Bar (quiet status + system settings link) ----
+        # ---- Footer Bar ----
         footer_div = QFrame()
         footer_div.setFixedHeight(1)
         footer_div.setStyleSheet(f"background-color: {self.palette.border}; border: none;")
@@ -195,17 +199,17 @@ class BlueSnapFlyout(QWidget):
         self.footer_led = StatusLedDot(True, self.palette)
         footer.addWidget(self.footer_led, 0, Qt.AlignVCenter)
 
-        self.footer_status = QLabel("蓝牙已开启")
+        self.footer_status = QLabel("")
         self.footer_status.setObjectName("MonoMeta")
         footer.addWidget(self.footer_status)
 
         footer.addStretch(1)
 
-        sys_bt_btn = QPushButton("系统设置")
-        sys_bt_btn.setObjectName("FooterLink")
-        sys_bt_btn.setCursor(Qt.PointingHandCursor)
-        sys_bt_btn.clicked.connect(lambda: os.startfile("ms-settings:bluetooth"))
-        footer.addWidget(sys_bt_btn)
+        self.sys_bt_btn = QPushButton("")
+        self.sys_bt_btn.setObjectName("FooterLink")
+        self.sys_bt_btn.setCursor(Qt.PointingHandCursor)
+        self.sys_bt_btn.clicked.connect(lambda: os.startfile("ms-settings:bluetooth"))
+        footer.addWidget(self.sys_bt_btn)
         layout.addLayout(footer)
 
         self._switch_page(0)
@@ -245,14 +249,14 @@ class BlueSnapFlyout(QWidget):
         ctrl.setContentsMargins(0, 0, 0, 0)
         ctrl.setSpacing(8)
 
-        self.scan_toggle_btn = QPushButton("扫描设备")
+        self.scan_toggle_btn = QPushButton("")
         self.scan_toggle_btn.setObjectName("PrimaryPill")
         self.scan_toggle_btn.setFixedHeight(32)
         self.scan_toggle_btn.setCursor(Qt.PointingHandCursor)
         self.scan_toggle_btn.clicked.connect(self._toggle_scan)
         ctrl.addWidget(self.scan_toggle_btn)
 
-        self.filter_unnamed_btn = QPushButton("隐藏无名设备")
+        self.filter_unnamed_btn = QPushButton("")
         self.filter_unnamed_btn.setObjectName("ChipBtn")
         self.filter_unnamed_btn.setFixedHeight(32)
         self.filter_unnamed_btn.setCursor(Qt.PointingHandCursor)
@@ -279,12 +283,12 @@ class BlueSnapFlyout(QWidget):
         page = QWidget()
         v = QVBoxLayout(page)
         v.setContentsMargins(0, 0, 0, 0)
-        v.setSpacing(12)
+        v.setSpacing(10)
 
         scroll, _cont, sl = self._make_clean_scroll()
         self._settings_desc_labels: list[QLabel] = []
 
-        def _row(title: str, desc: str, right_widget: QWidget) -> QFrame:
+        def _row(title_key: str, desc_key: str, right_widget: QWidget) -> QFrame:
             card = QFrame()
             card.setObjectName("DeviceCard")
             h = QHBoxLayout(card)
@@ -292,12 +296,13 @@ class BlueSnapFlyout(QWidget):
             h.setSpacing(12)
             left = QVBoxLayout()
             left.setSpacing(2)
-            t = QLabel(title)
+            t = QLabel("")
             t.setStyleSheet("font-weight: 500; font-size: 13px;")
-            d = QLabel(desc)
+            d = QLabel("")
             d.setStyleSheet(f"color: {self.palette.text_muted}; font-size: 11.5px;")
             d.setWordWrap(True)
             self._settings_desc_labels.append(d)
+            self._settings_rows.append((t, d, title_key, desc_key))
             left.addWidget(t)
             left.addWidget(d)
             h.addLayout(left, 1)
@@ -306,22 +311,29 @@ class BlueSnapFlyout(QWidget):
 
         self.sw_autostart = ToggleSwitch(self.palette, checked=cfg.launch_at_startup)
         self.sw_autostart.toggled.connect(self.set_autostart)
-        sl.insertWidget(0, _row("开机静默自启动", "登录 Windows 后自动常驻托盘监控电量", self.sw_autostart))
+        sl.insertWidget(0, _row("set_autostart_title", "set_autostart_desc", self.sw_autostart))
+
+        self.seg_lang = CompactSegmentedControl(
+            [("自动", "system"), ("中文", "zh"), ("EN", "en")],
+            current=cfg.language,
+        )
+        self.seg_lang.value_changed.connect(self._on_language_mode_changed)
+        sl.insertWidget(1, _row("set_lang_title", "set_lang_desc", self.seg_lang))
 
         self.seg_theme = CompactSegmentedControl(
             [("系统", "system"), ("深色", "dark"), ("浅色", "light")],
             current=cfg.theme_mode,
         )
         self.seg_theme.value_changed.connect(self._on_theme_mode_changed)
-        sl.insertWidget(1, _row("外观主题", "跟随系统或手动固定深浅外观", self.seg_theme))
+        sl.insertWidget(2, _row("set_theme_title", "set_theme_desc", self.seg_theme))
 
         self.sw_auto_audio = ToggleSwitch(self.palette, checked=cfg.auto_switch_audio_output)
         self.sw_auto_audio.toggled.connect(self._on_auto_audio_toggled)
-        sl.insertWidget(2, _row("自动切换音频输出", "耳机连接后设为 Windows 默认播放设备", self.sw_auto_audio))
+        sl.insertWidget(3, _row("set_audio_title", "set_audio_desc", self.sw_auto_audio))
 
         self.sw_low_bat = ToggleSwitch(self.palette, checked=cfg.low_battery_notify)
         self.sw_low_bat.toggled.connect(self._on_low_bat_toggled)
-        sl.insertWidget(3, _row("低电量通知", "已连接设备低于阈值时弹出系统提醒", self.sw_low_bat))
+        sl.insertWidget(4, _row("set_lowbat_title", "set_lowbat_desc", self.sw_low_bat))
 
         self.stepper_threshold = NumericStepper(
             value=cfg.low_battery_threshold,
@@ -331,16 +343,16 @@ class BlueSnapFlyout(QWidget):
             suffix="%",
         )
         self.stepper_threshold.value_changed.connect(self._on_threshold_changed)
-        sl.insertWidget(4, _row("低电量阈值", "低于此电量时标红并触发提醒", self.stepper_threshold))
+        sl.insertWidget(5, _row("set_threshold_title", "set_threshold_desc", self.stepper_threshold))
 
         v.addWidget(scroll, 1)
 
-        back_btn = QPushButton("返回设备列表")
-        back_btn.setObjectName("SecondaryPill")
-        back_btn.setCursor(Qt.PointingHandCursor)
-        back_btn.setFixedHeight(36)
-        back_btn.clicked.connect(lambda: self._switch_page(0))
-        v.addWidget(back_btn)
+        self.back_btn = QPushButton("")
+        self.back_btn.setObjectName("SecondaryPill")
+        self.back_btn.setCursor(Qt.PointingHandCursor)
+        self.back_btn.setFixedHeight(34)
+        self.back_btn.clicked.connect(lambda: self._switch_page(0))
+        v.addWidget(self.back_btn)
         return page
 
     def _apply_theme(self) -> None:
@@ -356,6 +368,54 @@ class BlueSnapFlyout(QWidget):
             sw.set_palette(self.palette)
         if self.isVisible():
             apply_dwm_window_chrome(int(self.winId()), self.palette)
+
+    def _apply_language(self) -> None:
+        self.refresh_btn.setToolTip(self._t("tip_refresh"))
+        self.pin_btn.setToolTip(self._t("tip_pin"))
+        self.settings_btn.setToolTip(self._t("tip_settings"))
+        self.radio_switch.setToolTip(self._t("tip_radio"))
+
+        if self._devices:
+            connected_cnt = sum(1 for d in self._devices if d.is_connected)
+            self.conn_meta.setText(
+                self._t("connected_count", n=connected_cnt) if connected_cnt else self._t("not_connected")
+            )
+            self.tab_paired.setText(self._t("tab_paired", n=len(self._devices)))
+        else:
+            self.conn_meta.setText(self._t("loading"))
+            self.tab_paired.setText(self._t("tab_paired_plain"))
+
+        self.tab_scan.setText(self._t("tab_nearby"))
+        self.footer_status.setText(self._t("bt_on" if self._radio_on else "bt_off"))
+        self.sys_bt_btn.setText(self._t("sys_settings"))
+
+        # Scan controls
+        if self.service.is_scanning:
+            self.scan_toggle_btn.setText(self._t("scan_stop"))
+        else:
+            self.scan_toggle_btn.setText(self._t("scan_rescan" if self._scan_results else "scan_start"))
+        self.filter_unnamed_btn.setText(self._t("scan_hide_unnamed"))
+        self._update_scan_count()
+
+        # Settings rows & segmented controls
+        for t_lbl, d_lbl, t_key, d_key in self._settings_rows:
+            t_lbl.setText(self._t(t_key))
+            d_lbl.setText(self._t(d_key))
+        self.seg_lang.set_labels(
+            {
+                "system": self._t("lang_system"),
+                "zh": self._t("lang_zh"),
+                "en": self._t("lang_en"),
+            }
+        )
+        self.seg_theme.set_labels(
+            {
+                "system": self._t("theme_system"),
+                "dark": self._t("theme_dark"),
+                "light": self._t("theme_light"),
+            }
+        )
+        self.back_btn.setText(self._t("btn_back"))
 
     def _bind_signals(self) -> None:
         self.service.devices_updated.connect(self._render_paired_devices)
@@ -401,7 +461,7 @@ class BlueSnapFlyout(QWidget):
     def _on_manual_refresh(self) -> None:
         self.service.battery_monitor.reset_backoff()
         self.service.refresh_devices(allow_gatt=True)
-        self._show_status("正在刷新设备状态与电量", False)
+        self._show_status(self._t("msg_refreshing"), False)
 
     def _toggle_scan(self) -> None:
         if self.service.is_scanning:
@@ -422,11 +482,11 @@ class BlueSnapFlyout(QWidget):
 
     def _on_scan_state_changed(self, scanning: bool) -> None:
         if scanning:
-            self.scan_toggle_btn.setText("停止扫描")
+            self.scan_toggle_btn.setText(self._t("scan_stop"))
             self.scan_toggle_btn.setObjectName("SecondaryPill")
-            self.scan_count_lbl.setText("扫描中")
+            self.scan_count_lbl.setText(self._t("scan_scanning"))
         else:
-            self.scan_toggle_btn.setText("重新扫描")
+            self.scan_toggle_btn.setText(self._t("scan_rescan"))
             self.scan_toggle_btn.setObjectName("PrimaryPill")
             self._update_scan_count()
         self.scan_toggle_btn.style().unpolish(self.scan_toggle_btn)
@@ -437,7 +497,7 @@ class BlueSnapFlyout(QWidget):
             self._radio_on = bool(state)
             self.radio_switch.setChecked(self._radio_on, animate=True)
             self.footer_led.set_state(self._radio_on, self.palette)
-            self.footer_status.setText("蓝牙已开启" if self._radio_on else "蓝牙已关闭")
+            self.footer_status.setText(self._t("bt_on" if self._radio_on else "bt_off"))
 
     def _show_status(self, message: str, is_error: bool) -> None:
         self.status_banner.setText(message)
@@ -461,6 +521,7 @@ class BlueSnapFlyout(QWidget):
             is_pinned=cfg.is_pinned(dev.address),
             is_tray_target=(cfg.tray_device_address == dev.address),
             palette=self.palette,
+            lang=self.lang,
         )
         card.toggle_connect_clicked.connect(self.service.toggle_connection)
         card.toggle_pin_clicked.connect(self.service.toggle_pin)
@@ -477,25 +538,25 @@ class BlueSnapFlyout(QWidget):
         idle = [d for d in devices if not d.is_connected]
 
         self.header_led.set_state(len(connected) > 0, self.palette)
-        self.conn_meta.setText(f"{len(connected)} 已连接" if connected else "未连接")
-        self.tab_paired.setText(f"已配对 ({len(devices)})")
+        self.conn_meta.setText(
+            self._t("connected_count", n=len(connected)) if connected else self._t("not_connected")
+        )
+        self.tab_paired.setText(self._t("tab_paired", n=len(devices)))
 
         if not devices:
-            empty = QLabel("未找到已配对设备\n切换到「附近设备」扫描配对")
+            empty = QLabel(self._t("empty_paired"))
             empty.setAlignment(Qt.AlignCenter)
             empty.setStyleSheet(f"color: {self.palette.text_muted}; padding: 48px 16px;")
             self.paired_list_layout.insertWidget(0, empty)
             return
 
         pos = 0
-        # Active connected devices first (prominent cards with telemetry & ANC rocker)
         for dev in connected:
             self.paired_list_layout.insertWidget(pos, self._make_card(dev))
             pos += 1
 
-        # Clear grouping separation between active and idle paired devices
         if connected and idle:
-            sec_lbl = QLabel(f"未连接 ({len(idle)})")
+            sec_lbl = QLabel(self._t("section_disconnected", n=len(idle)))
             sec_lbl.setObjectName("SectionLabel")
             sec_lbl.setContentsMargins(0, 8, 0, 0)
             self.paired_list_layout.insertWidget(pos, sec_lbl)
@@ -514,11 +575,7 @@ class BlueSnapFlyout(QWidget):
         self._update_scan_count()
 
         if not visible:
-            msg = (
-                "正在扫描附近的蓝牙设备"
-                if self.service.is_scanning
-                else "点击「扫描设备」搜索附近可配对的蓝牙设备"
-            )
+            msg = self._t("empty_scanning" if self.service.is_scanning else "empty_scan_idle")
             empty = QLabel(msg)
             empty.setAlignment(Qt.AlignCenter)
             empty.setStyleSheet(f"color: {self.palette.text_muted}; padding: 48px 16px;")
@@ -526,7 +583,7 @@ class BlueSnapFlyout(QWidget):
             return
 
         for idx, cand in enumerate(visible[:40]):
-            card = ScanDeviceCard(cand, self.palette)
+            card = ScanDeviceCard(cand, self.palette, self.lang)
             card.pair_clicked.connect(self.service.pair_device)
             self.scan_list_layout.insertWidget(idx, card)
 
@@ -535,13 +592,22 @@ class BlueSnapFlyout(QWidget):
         unnamed = sum(1 for d in self._scan_results if d.is_unnamed)
         shown = total - unnamed if self.config_store.config.hide_unnamed_scan else total
         if total == 0:
-            self.scan_count_lbl.setText("扫描中" if self.service.is_scanning else "")
+            self.scan_count_lbl.setText(self._t("scan_scanning") if self.service.is_scanning else "")
         elif self.config_store.config.hide_unnamed_scan and unnamed > 0:
-            self.scan_count_lbl.setText(f"{shown} 台 · 隐藏 {unnamed}")
+            self.scan_count_lbl.setText(self._t("scan_count_hidden", shown=shown, hidden=unnamed))
         else:
-            self.scan_count_lbl.setText(f"{total} 台")
+            self.scan_count_lbl.setText(self._t("scan_count", total=total))
 
     # ---- Settings Handlers ----
+    def _on_language_mode_changed(self, mode: str) -> None:
+        self.config_store.config.language = mode
+        self.config_store.save()
+        self.lang = resolve_language(mode)
+        self._apply_language()
+        self._render_paired_devices(self._devices)
+        self._render_scan_results(self._scan_results)
+        self.language_changed.emit(self.lang)
+
     def _on_theme_mode_changed(self, mode: str) -> None:
         self.config_store.config.theme_mode = mode
         self.config_store.save()
@@ -571,10 +637,10 @@ class BlueSnapFlyout(QWidget):
             self.config_store.save()
             self.sw_autostart.setChecked(enabled, animate=True)
             self.autostart_changed.emit(enabled)
-            self._show_status("已开启开机静默自启动" if enabled else "已关闭开机自启动", False)
+            self._show_status(self._t("msg_autostart_on" if enabled else "msg_autostart_off"), False)
         else:
             self.sw_autostart.setChecked(not enabled, animate=False)
-            self._show_status("写入自启动注册表失败，请检查权限", True)
+            self._show_status(self._t("msg_autostart_err"), True)
 
     # ---- Positioning, Auto-Hide & Wake Detection ----
     def show_above_tray(self, open_scan: bool = False) -> None:

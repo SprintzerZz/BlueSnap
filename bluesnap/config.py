@@ -42,6 +42,7 @@ class BlueSnapConfig:
     pin_flyout_window: bool = False
     auto_switch_audio_output: bool = True
     theme_mode: str = "system"  # "system" | "dark" | "light"
+    language: str = "system"    # "system" | "zh" | "en"
 
     def is_pinned(self, address: str) -> bool:
         return address.upper() in self.pinned_addresses
@@ -76,6 +77,8 @@ class ConfigStore:
             cfg.pinned_addresses = [a.upper() for a in cfg.pinned_addresses if isinstance(a, str)]
             if cfg.theme_mode not in ("system", "dark", "light"):
                 cfg.theme_mode = "system"
+            if cfg.language not in ("system", "zh", "en"):
+                cfg.language = "system"
             return cfg
         except Exception:
             return BlueSnapConfig()

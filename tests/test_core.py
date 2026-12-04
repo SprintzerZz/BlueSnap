@@ -6,6 +6,7 @@ import tempfile
 from pathlib import Path
 
 from bluesnap.config import BlueSnapConfig, ConfigStore
+from bluesnap.i18n import STRINGS, resolve_language, tr
 from bluesnap.core.battery import APPLE_COMPANY_ID, parse_apple_airpods_advertisement
 from bluesnap.core.win32_bluetooth import (
     enum_win32_classic_devices,
@@ -79,12 +80,32 @@ def test_config_store_roundtrip() -> None:
         assert isinstance(store.config, BlueSnapConfig)
         assert store.config.toggle_pin("aabbccddeeff") is True
         store.config.low_battery_threshold = 25
+        store.config.language = "en"
         store.save()
 
         reloaded = ConfigStore(path=cfg_file)
         assert reloaded.config.is_pinned("AABBCCDDEEFF") is True
         assert reloaded.config.low_battery_threshold == 25
+        assert reloaded.config.language == "en"
         assert reloaded.config.toggle_pin("AABBCCDDEEFF") is False
+
+
+def test_i18n_dictionary_parity_and_resolution() -> None:
+    zh_keys = set(STRINGS["zh"].keys())
+    en_keys = set(STRINGS["en"].keys())
+    assert zh_keys == en_keys
+    assert len(zh_keys) > 30
+    for key in zh_keys:
+        assert STRINGS["zh"][key].strip()
+        assert STRINGS["en"][key].strip()
+
+    assert resolve_language("zh") == "zh"
+    assert resolve_language("en") == "en"
+    assert resolve_language("system") in ("zh", "en")
+    assert tr("tip_settings", "en") == "Settings"
+    assert tr("tip_settings", "zh") == "设置"
+    assert tr("connected_count", "en", n=2) == "2 connected"
+    assert tr("connected_count", "zh", n=2) == "2 已连接"
 
 
 def test_battery_info_short_format() -> None:

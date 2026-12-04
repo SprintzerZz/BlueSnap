@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from bluesnap.i18n import LANG_ZH, tr
 from bluesnap.models import (
     AncMode,
     BatteryInfo,
@@ -80,11 +81,11 @@ class StatusLedDot(QWidget):
 class PinMark(QWidget):
     """Subtle monochrome vector pin dot replacing text star glyphs."""
 
-    def __init__(self, palette: ThemePalette, parent: QWidget | None = None) -> None:
+    def __init__(self, palette: ThemePalette, lang: str = LANG_ZH, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._palette = palette
         self.setFixedSize(12, 12)
-        self.setToolTip("已置顶")
+        self.setToolTip(tr("tip_pinned", lang))
 
     def paintEvent(self, _event) -> None:
         p = QPainter(self)
@@ -230,6 +231,11 @@ class CompactSegmentedControl(QFrame):
             btn.update()
         if emit and changed:
             self.value_changed.emit(val)
+
+    def set_labels(self, labels: dict[str, str]) -> None:
+        for val, text in labels.items():
+            if val in self._buttons:
+                self._buttons[val].setText(text)
 
 
 class NumericStepper(QFrame):
@@ -454,7 +460,13 @@ class CategoryBadge(QWidget):
 class SingleBatteryMeter(QWidget):
     """Inline precision micro-meter + tabular monospace readout for single-battery devices."""
 
-    def __init__(self, battery: BatteryInfo, palette: ThemePalette, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        battery: BatteryInfo,
+        palette: ThemePalette,
+        lang: str = LANG_ZH,
+        parent: QWidget | None = None,
+    ) -> None:
         super().__init__(parent)
         self._level = battery.primary_level
         self._charging = battery.is_charging
@@ -462,12 +474,12 @@ class SingleBatteryMeter(QWidget):
         self._text = f"{self._level}%" if self._level is not None else ""
         self._bar_color = QColor(battery_color(self._level, palette))
 
-        tip = f"电量 {self._text}"
+        tip = tr("battery_tip", lang, text=self._text)
         src = battery.protocol_label or battery.source.value
         if src:
             tip += f" · {src}"
         if self._charging:
-            tip += " · 充电中"
+            tip += f" · {tr('charging', lang)}"
         self.setToolTip(tip)
 
         self._font = QFont("Cascadia Mono", 9)
@@ -536,13 +548,13 @@ class _TwsCell(QWidget):
         mono.setStyleHint(QFont.Monospace)
         mono.setWeight(QFont.Medium)
 
-        # Top-left channel label ("L", "R", "盒")
+        # Top-left channel label ("L", "R", "盒" / "Case")
         lbl_font = QFont(self.font())
         lbl_font.setPointSize(9)
         lbl_font.setWeight(QFont.Medium)
         p.setFont(lbl_font)
         p.setPen(QColor(self._palette.text_muted))
-        p.drawText(QRectF(0.0, 0.0, 28.0, 18.0), Qt.AlignVCenter | Qt.AlignLeft, self._label)
+        p.drawText(QRectF(0.0, 0.0, 38.0, 18.0), Qt.AlignVCenter | Qt.AlignLeft, self._label)
 
         # Top-right tabular percentage + monochrome bolt
         val_text = f"{self._level}%"
@@ -571,7 +583,13 @@ class _TwsCell(QWidget):
 class TwsBatteryDeck(QFrame):
     """Crafted Moment #1: Hardware-grade L / R / Case precision battery telemetry deck."""
 
-    def __init__(self, battery: BatteryInfo, palette: ThemePalette, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        battery: BatteryInfo,
+        palette: ThemePalette,
+        lang: str = LANG_ZH,
+        parent: QWidget | None = None,
+    ) -> None:
         super().__init__(parent)
         self.setObjectName("BatteryDeck")
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -582,9 +600,10 @@ class TwsBatteryDeck(QFrame):
         if battery.right is not None:
             parts.append(("R", battery.right, battery.right_charging))
         if battery.case is not None:
-            parts.append(("盒", battery.case, battery.case_charging))
+            parts.append((tr("case_short", lang), battery.case, battery.case_charging))
 
-        tip_parts = [f"{lbl} {lvl}%{' 充电中' if chg else ''}" for lbl, lvl, chg in parts]
+        chg_word = tr("charging", lang)
+        tip_parts = [f"{lbl} {lvl}%{(' ' + chg_word) if chg else ''}" for lbl, lvl, chg in parts]
         src = battery.protocol_label or battery.source.value
         self.setToolTip(" · ".join(tip_parts) + (f" ({src})" if src else ""))
 
@@ -605,12 +624,18 @@ class TwsBatteryDeck(QFrame):
 class SignalBars(QWidget):
     """4-bar RSSI strength indicator + exact mono dBm tooltip."""
 
-    def __init__(self, rssi: int | None, palette: ThemePalette, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        rssi: int | None,
+        palette: ThemePalette,
+        lang: str = LANG_ZH,
+        parent: QWidget | None = None,
+    ) -> None:
         super().__init__(parent)
         self._rssi = rssi
         self._palette = palette
         self.setFixedSize(20, 16)
-        self.setToolTip(f"{rssi} dBm" if rssi is not None else "信号未知")
+        self.setToolTip(f"{rssi} dBm" if rssi is not None else tr("signal_unknown", lang))
 
     def _bars_active(self) -> int:
         if self._rssi is None:
@@ -651,6 +676,7 @@ class PairedDeviceCard(QFrame):
         is_pinned: bool,
         is_tray_target: bool,
         palette: ThemePalette,
+        lang: str = LANG_ZH,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
@@ -658,6 +684,7 @@ class PairedDeviceCard(QFrame):
         self._is_pinned = is_pinned
         self._is_tray_target = is_tray_target
         self._palette = palette
+        self._lang = lang
 
         self.setObjectName("DeviceCard")
         self.setProperty("connected", "true" if device.is_connected else "false")
@@ -693,7 +720,7 @@ class PairedDeviceCard(QFrame):
         name_row.addWidget(name_lbl, 1)
 
         if is_pinned:
-            name_row.addWidget(PinMark(palette), 0, Qt.AlignVCenter)
+            name_row.addWidget(PinMark(palette, lang), 0, Qt.AlignVCenter)
 
         mid.addLayout(name_row)
 
@@ -722,7 +749,7 @@ class PairedDeviceCard(QFrame):
             sep2 = QLabel("·")
             sep2.setStyleSheet(f"color: {palette.text_muted}; font-size: 11px;")
             meta_row.addWidget(sep2)
-            meta_row.addWidget(SingleBatteryMeter(device.battery, palette), 0, Qt.AlignVCenter)
+            meta_row.addWidget(SingleBatteryMeter(device.battery, palette, lang), 0, Qt.AlignVCenter)
 
         meta_row.addStretch(1)
         mid.addLayout(meta_row)
@@ -735,25 +762,25 @@ class PairedDeviceCard(QFrame):
         actions.setSpacing(4)
 
         more_btn = VectorIconButton("more", palette, size=32)
-        more_btn.setToolTip("更多操作")
+        more_btn.setToolTip(tr("tip_more", lang))
         more_btn.clicked.connect(self._open_menu)
         actions.addWidget(more_btn)
 
         busy = device.state in (ConnectionState.CONNECTING, ConnectionState.DISCONNECTING)
         if device.state == ConnectionState.CONNECTING:
-            btn_text = "连接中"
+            btn_text = tr("btn_connecting", lang)
         elif device.state == ConnectionState.DISCONNECTING:
-            btn_text = "断开中"
+            btn_text = tr("btn_disconnecting", lang)
         elif device.is_connected:
-            btn_text = "断开"
+            btn_text = tr("btn_disconnect", lang)
         else:
-            btn_text = "连接"
+            btn_text = tr("btn_connect", lang)
 
         act_btn = QPushButton(btn_text)
         act_btn.setObjectName("SecondaryPill" if device.is_connected else "PrimaryPill")
         act_btn.setCursor(Qt.PointingHandCursor)
         act_btn.setEnabled(not busy)
-        act_btn.setFixedSize(64, 32)
+        act_btn.setFixedSize(84 if lang == "en" else 64, 32)
         act_btn.clicked.connect(lambda: self.toggle_connect_clicked.emit(self.device.address))
         actions.addWidget(act_btn)
 
@@ -762,7 +789,7 @@ class PairedDeviceCard(QFrame):
 
         # Moment #1: Tactile TWS Battery Deck (full instrument deck on connected TWS devices)
         if show_tws_deck and device.battery is not None:
-            card_vbox.addWidget(TwsBatteryDeck(device.battery, palette))
+            card_vbox.addWidget(TwsBatteryDeck(device.battery, palette, lang))
 
         # Moment #2: Recessed Hardware ANC Rocker (only for connected ANC-capable devices)
         if device.is_connected and device.supports_anc and device.supported_anc_modes:
@@ -775,10 +802,10 @@ class PairedDeviceCard(QFrame):
 
             has_light = AncMode.ANC_LIGHT in device.supported_anc_modes
             label_map = {
-                AncMode.ANC: "均衡降噪" if has_light else "降噪",
-                AncMode.ANC_LIGHT: "轻度降噪",
-                AncMode.TRANSPARENCY: "通透",
-                AncMode.OFF: "关闭",
+                AncMode.ANC: tr("anc_balanced", lang) if has_light else tr("anc_on", lang),
+                AncMode.ANC_LIGHT: tr("anc_light", lang),
+                AncMode.TRANSPARENCY: tr("anc_aware", lang),
+                AncMode.OFF: tr("anc_off", lang),
             }
             for mode_val in device.supported_anc_modes:
                 btn = QPushButton(label_map.get(mode_val, mode_val.value))
@@ -804,27 +831,27 @@ class PairedDeviceCard(QFrame):
 
     def _format_status(self) -> tuple[str, str]:
         if self.device.state == ConnectionState.CONNECTED:
-            return "已连接", self._palette.text_secondary
+            return tr("status_connected", self._lang), self._palette.text_secondary
         if self.device.state == ConnectionState.CONNECTING:
-            return "正在连接", self._palette.accent
+            return tr("status_connecting", self._lang), self._palette.accent
         if self.device.state == ConnectionState.DISCONNECTING:
-            return "正在断开", self._palette.text_secondary
-        return "未连接", self._palette.text_muted
+            return tr("status_disconnecting", self._lang), self._palette.text_secondary
+        return tr("status_disconnected", self._lang), self._palette.text_muted
 
     def _open_menu(self) -> None:
         menu = QMenu(self)
-        pin_act = menu.addAction("取消置顶" if self._is_pinned else "置顶到顶部")
+        pin_act = menu.addAction(tr("menu_unpin" if self._is_pinned else "menu_pin", self._lang))
         pin_act.triggered.connect(lambda: self.toggle_pin_clicked.emit(self.device.address))
 
         if self._is_tray_target:
-            tray_act = menu.addAction("托盘图标恢复自动显示电量")
+            tray_act = menu.addAction(tr("menu_tray_auto", self._lang))
             tray_act.triggered.connect(lambda: self.set_tray_target_clicked.emit(""))
         else:
-            tray_act = menu.addAction("托盘优先显示此设备电量")
+            tray_act = menu.addAction(tr("menu_tray_pin", self._lang))
             tray_act.triggered.connect(lambda: self.set_tray_target_clicked.emit(self.device.address))
 
         menu.addSeparator()
-        unpair_act = menu.addAction("取消配对")
+        unpair_act = menu.addAction(tr("menu_unpair", self._lang))
         unpair_act.triggered.connect(lambda: self.unpair_clicked.emit(self.device.address))
 
         menu.exec(self.cursor().pos())
@@ -839,6 +866,7 @@ class ScanDeviceCard(QFrame):
         self,
         candidate: DiscoveredDevice,
         palette: ThemePalette,
+        lang: str = LANG_ZH,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
@@ -876,11 +904,11 @@ class ScanDeviceCard(QFrame):
         mid.addLayout(sub_row)
         root.addLayout(mid, 1)
 
-        root.addWidget(SignalBars(candidate.rssi, palette), 0, Qt.AlignVCenter)
+        root.addWidget(SignalBars(candidate.rssi, palette, lang), 0, Qt.AlignVCenter)
 
-        pair_btn = QPushButton("配对")
+        pair_btn = QPushButton(tr("btn_pair", lang))
         pair_btn.setObjectName("PrimaryPill")
         pair_btn.setCursor(Qt.PointingHandCursor)
-        pair_btn.setFixedSize(56, 32)
+        pair_btn.setFixedSize(64 if lang == "en" else 56, 32)
         pair_btn.clicked.connect(lambda: self.pair_clicked.emit(self.candidate))
         root.addWidget(pair_btn)

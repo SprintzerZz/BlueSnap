@@ -7,8 +7,9 @@ from PySide6.QtGui import QAction, QColor, QFont, QIcon, QPainter, QPainterPath,
 from PySide6.QtWidgets import QMenu, QSystemTrayIcon
 
 from bluesnap.core.service import BlueSnapService
+from bluesnap.i18n import resolve_language, tr
 from bluesnap.models import BluetoothDeviceInfo
-from bluesnap.ui.theme import ThemePalette, battery_color
+from bluesnap.ui.theme import ThemePalette, battery_color, build_stylesheet
 
 
 def render_tray_icon(
@@ -103,15 +104,17 @@ class BlueSnapTray(QObject):
         super().__init__(parent)
         self.service = service
         self._palette = palette
+        self._lang = resolve_language(service.config_store.config.language)
         self._devices: list[BluetoothDeviceInfo] = []
         self._radio_on: bool | None = True
         self._autostart_enabled: bool = service.config_store.config.launch_at_startup
 
         self.tray = QSystemTrayIcon(self)
         self.tray.setIcon(render_tray_icon(None, True, palette))
-        self.tray.setToolTip("BlueSnap · 快速蓝牙与电量监控")
+        self.tray.setToolTip("BlueSnap")
 
         self._menu = QMenu()
+        self._menu.setStyleSheet(build_stylesheet(palette))
         self.tray.setContextMenu(self._menu)
         self.tray.activated.connect(self._on_activated)
 
@@ -124,7 +127,13 @@ class BlueSnapTray(QObject):
 
     def set_palette(self, palette: ThemePalette) -> None:
         self._palette = palette
+        self._menu.setStyleSheet(build_stylesheet(palette))
         self._update_icon_and_tooltip()
+
+    def set_language(self, lang: str) -> None:
+        self._lang = lang
+        self._update_icon_and_tooltip()
+        self._rebuild_menu()
 
     def set_autostart_checked(self, enabled: bool) -> None:
         self._autostart_enabled = bool(enabled)
@@ -146,8 +155,8 @@ class BlueSnapTray(QObject):
 
     def _on_low_battery(self, name: str, level: int) -> None:
         self.tray.showMessage(
-            "BlueSnap 低电量提醒",
-            f"{name} 剩余电量 {level}%，请及时充电。",
+            tr("low_bat_title", self._lang),
+            tr("low_bat_body", self._lang, name=name, level=level),
             QSystemTrayIcon.Warning,
             5000,
         )
@@ -158,27 +167,29 @@ class BlueSnapTray(QObject):
         self.tray.setIcon(render_tray_icon(level, self._radio_on, self._palette))
 
         if self._radio_on is False:
-            self.tray.setToolTip("BlueSnap · 蓝牙已关闭")
+            self.tray.setToolTip(tr("tray_bt_off", self._lang))
             return
 
         lines: list[str] = ["BlueSnap"]
         connected = [d for d in self._devices if d.is_connected]
         if connected:
+            case_lbl = tr("case_short", self._lang)
             for d in connected[:4]:
-                bat = f" ({d.battery.format_short()})" if (d.battery and d.battery.format_short()) else ""
+                short = d.battery.format_short(case_label=case_lbl) if d.battery else ""
+                bat = f" ({short})" if short else ""
                 lines.append(f"● {d.name}{bat}")
         else:
-            lines.append("当前无已连接设备")
+            lines.append(tr("tray_none", self._lang))
         self.tray.setToolTip("\n".join(lines))
 
     def _rebuild_menu(self) -> None:
         self._menu.clear()
 
-        open_act = QAction("打开 BlueSnap", self._menu)
+        open_act = QAction(tr("tray_open", self._lang), self._menu)
         open_act.triggered.connect(self.toggle_flyout_requested.emit)
         self._menu.addAction(open_act)
 
-        scan_act = QAction("扫描附近设备", self._menu)
+        scan_act = QAction(tr("tray_scan", self._lang), self._menu)
         scan_act.triggered.connect(self.open_scan_requested.emit)
         self._menu.addAction(scan_act)
 
@@ -188,30 +199,30 @@ class BlueSnapTray(QObject):
             for dev in self._devices[:8]:
                 dot = "●" if dev.is_connected else "○"
                 bat = f"  [{dev.battery.format_short()}]" if (dev.battery and dev.battery.format_short()) else ""
-                verb = "断开" if dev.is_connected else "连接"
+                verb = tr("btn_disconnect" if dev.is_connected else "btn_connect", self._lang)
                 act = QAction(f"{dot} {dev.name}{bat}  ({verb})", self._menu)
                 mac = dev.address
                 act.triggered.connect(lambda _checked=False, m=mac: self.service.toggle_connection(m))
                 self._menu.addAction(act)
             self._menu.addSeparator()
 
-        radio_text = "关闭蓝牙" if self._radio_on else "开启蓝牙"
+        radio_text = tr("tray_turn_off" if self._radio_on else "tray_turn_on", self._lang)
         radio_act = QAction(radio_text, self._menu)
         radio_act.triggered.connect(lambda: self.service.toggle_radio(not bool(self._radio_on)))
         self._menu.addAction(radio_act)
 
-        refresh_act = QAction("立即刷新电量与状态", self._menu)
+        refresh_act = QAction(tr("tray_refresh", self._lang), self._menu)
         refresh_act.triggered.connect(lambda: self.service.refresh_devices(allow_gatt=True))
         self._menu.addAction(refresh_act)
 
-        autostart_act = QAction("开机静默自启动", self._menu)
+        autostart_act = QAction(tr("tray_autostart", self._lang), self._menu)
         autostart_act.setCheckable(True)
         autostart_act.setChecked(self._autostart_enabled)
         autostart_act.triggered.connect(lambda checked: self.autostart_toggled.emit(bool(checked)))
         self._menu.addAction(autostart_act)
 
         self._menu.addSeparator()
-        quit_act = QAction("退出 BlueSnap", self._menu)
+        quit_act = QAction(tr("tray_quit", self._lang), self._menu)
         quit_act.triggered.connect(self.quit_requested.emit)
         self._menu.addAction(quit_act)
 

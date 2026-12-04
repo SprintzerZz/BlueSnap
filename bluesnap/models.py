@@ -80,7 +80,7 @@ class BatteryInfo:
     def has_tws_detail(self) -> bool:
         return any(v is not None for v in (self.left, self.right, self.case))
 
-    def format_short(self) -> str:
+    def format_short(self, case_label: str = "盒") -> str:
         if self.has_tws_detail:
             parts: list[str] = []
             if self.left is not None:
@@ -91,7 +91,7 @@ class BatteryInfo:
                 parts.append(f"R {self.right}%{bolt}")
             if self.case is not None:
                 bolt = "⚡" if self.case_charging else ""
-                parts.append(f"盒 {self.case}%{bolt}")
+                parts.append(f"{case_label} {self.case}%{bolt}")
             return " · ".join(parts)
         lvl = self.primary_level
         if lvl is None:

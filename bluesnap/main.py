@@ -57,6 +57,7 @@ def main(argv: list[str] | None = None) -> int:
     tray.autostart_toggled.connect(flyout.set_autostart)
     flyout.autostart_changed.connect(tray.set_autostart_checked)
     flyout.theme_changed.connect(tray.set_palette)
+    flyout.language_changed.connect(tray.set_language)
 
     def _quit() -> None:
         tray.hide()
