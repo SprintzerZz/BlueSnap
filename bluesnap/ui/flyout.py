@@ -373,7 +373,7 @@ class BlueSnapFlyout(QWidget):
         active = bool(self.config_store.config.hide_unnamed_scan)
         self.filter_unnamed_btn.setProperty("active", "true" if active else "false")
         self.filter_unnamed_btn.setIcon(
-            make_check_icon(self.palette.accent, 12) if active else QIcon()
+            make_check_icon(self.palette.primary_btn_text, 12) if active else QIcon()
         )
         self.filter_unnamed_btn.style().unpolish(self.filter_unnamed_btn)
         self.filter_unnamed_btn.style().polish(self.filter_unnamed_btn)

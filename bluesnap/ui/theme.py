@@ -323,15 +323,15 @@ def build_stylesheet(p: ThemePalette) -> str:
         border-color: {p.border_strong};
     }}
     QPushButton#ChipBtn[active="true"] {{
-        background-color: {p.accent_soft};
-        color: {p.accent};
-        border: 1px solid {p.accent};
+        background-color: {p.primary_btn_bg};
+        color: {p.primary_btn_text};
+        border: 1px solid {p.primary_btn_bg};
         font-weight: 500;
     }}
     QPushButton#ChipBtn[active="true"]:hover {{
-        background-color: {p.accent_soft};
-        color: {p.accent};
-        border-color: {p.accent};
+        background-color: {p.primary_btn_hover};
+        color: {p.primary_btn_text};
+        border-color: {p.primary_btn_hover};
     }}
     QFrame#AncStrip {{
         background-color: {p.surface_recessed};
