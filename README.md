@@ -66,7 +66,16 @@ Windows' built-in Bluetooth experience suffers from several daily frustrations:
 
 ## Quick Start
 
-### 1. Setup (Windows 10 2004+ / Windows 11, Python 3.11+)
+### Option A: Download Prebuilt Binary (Recommended, No Python Required)
+
+Download the latest Windows 10/11 x64 release from **[GitHub Releases](https://github.com/SprintzerZz/BlueSnap/releases/latest)**:
+
+- **Windows Installer**: `BlueSnap-v*-win64-setup.exe` — guided installer with Start Menu shortcut, optional silent Windows startup, and clean uninstaller.
+- **Portable Archive**: `BlueSnap-v*-win64-portable.zip` — unzip and double-click `BlueSnap.exe`.
+
+> **SmartScreen note**: Unsigned open-source builds may trigger a Windows SmartScreen prompt on first launch; click **More info → Run anyway**.
+
+### Option B: Run from Source (Windows 10 2004+ / Windows 11, Python 3.11+)
 
 ```powershell
 git clone https://github.com/SprintzerZz/BlueSnap.git
@@ -74,11 +83,7 @@ cd BlueSnap
 
 python -m venv .venv
 .\.venv\Scripts\pip.exe install -e .
-```
 
-### 2. Run
-
-```powershell
 # Launch and show the quick flyout
 .\.venv\Scripts\python.exe -m bluesnap
 
@@ -86,16 +91,16 @@ python -m venv .venv
 .\.venv\Scripts\pythonw.exe -m bluesnap --minimized
 ```
 
-You can also double-click [`start.bat`](./start.bat) for zero-console launch, and toggle **Launch silently at Windows startup** from either the Settings tab or the tray right-click menu.
+You can also double-click [`start.bat`](./start.bat) for zero-console launch, and toggle **Launch at startup** or switch **English / Chinese** live from the Settings tab.
 
-### 3. Build Standalone EXE (Optional)
+### Build Release Package Locally
 
 ```powershell
-.\.venv\Scripts\pip.exe install pyinstaller
-.\.venv\Scripts\pyinstaller.exe --noconsole --onefile --name BlueSnap run.pyw
+.\.venv\Scripts\pip.exe install -e ".[dev]"
+.\scripts\build_release.ps1
 ```
 
-### 4. Run Tests
+### Run Tests
 
 ```powershell
 .\.venv\Scripts\pytest.exe -v

@@ -5,6 +5,8 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+release/
 .pytest_cache/
 .ruff_cache/
 *.spec
+!packaging/bluesnap.spec

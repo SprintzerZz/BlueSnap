@@ -64,7 +64,16 @@ Windows 原生蓝牙在日常使用中长期存在几个高频痛点：
 
 ## 快速开始
 
-### 1. 环境准备（Windows 10 2004+ / Windows 11，Python 3.11+）
+### 方式一：直接下载安装包（推荐，免安装 Python）
+
+前往 **[GitHub Releases](https://github.com/SprintzerZz/BlueSnap/releases/latest)** 下载最新版 Windows 10/11 64 位安装包：
+
+- **安装版（推荐）**：`BlueSnap-v*-win64-setup.exe` — 带安装向导、开始菜单快捷方式、可选开机静默自启动与标准卸载入口。
+- **绿色便携版**：`BlueSnap-v*-win64-portable.zip` — 解压后直接双击 `BlueSnap.exe` 即可运行。
+
+> **SmartScreen 提示**：开源版本未购买商业代码签名证书，首次运行若 Windows 弹出安全提示，点击「**更多信息 → 仍要运行**」即可。
+
+### 方式二：从源码运行（Windows 10 2004+ / Windows 11，Python 3.11+）
 
 ```powershell
 git clone https://github.com/SprintzerZz/BlueSnap.git
@@ -72,11 +81,7 @@ cd BlueSnap
 
 python -m venv .venv
 .\.venv\Scripts\pip.exe install -e .
-```
 
-### 2. 启动运行
-
-```powershell
 # 启动并弹出快捷浮窗
 .\.venv\Scripts\python.exe -m bluesnap
 
@@ -84,16 +89,16 @@ python -m venv .venv
 .\.venv\Scripts\pythonw.exe -m bluesnap --minimized
 ```
 
-也可以直接双击项目根目录的 [`start.bat`](./start.bat) 无黑框启动，并在设置页或托盘右键菜单一键开启 **开机静默自启动**。
+也可以直接双击项目根目录的 [`start.bat`](./start.bat) 无黑框启动，并在设置页实时切换 **简体中文 / English**、深浅主题与 **开机静默自启动**。
 
-### 3. 打包为单文件 EXE（可选）
+### 本地一键打包 Release
 
 ```powershell
-.\.venv\Scripts\pip.exe install pyinstaller
-.\.venv\Scripts\pyinstaller.exe --noconsole --onefile --name BlueSnap run.pyw
+.\.venv\Scripts\pip.exe install -e ".[dev]"
+.\scripts\build_release.ps1
 ```
 
-### 4. 运行测试
+### 运行测试
 
 ```powershell
 .\.venv\Scripts\pytest.exe -v
