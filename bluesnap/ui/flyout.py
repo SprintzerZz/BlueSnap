@@ -6,8 +6,8 @@ import os
 import time
 from ctypes import wintypes
 
-from PySide6.QtCore import QEvent, QPoint, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QCursor, QGuiApplication, QIcon
+from PySide6.QtCore import QEvent, QPoint, Qt, QTimer, Signal
+from PySide6.QtGui import QCursor, QGuiApplication
 from PySide6.QtWidgets import (
     QApplication,
     QFrame,
@@ -38,7 +38,6 @@ from bluesnap.ui.widgets import (
     StatusLedDot,
     ToggleSwitch,
     VectorIconButton,
-    make_check_icon,
 )
 
 WM_POWERBROADCAST = 0x0218
@@ -260,7 +259,6 @@ class BlueSnapFlyout(QWidget):
         self.filter_unnamed_btn = QPushButton("")
         self.filter_unnamed_btn.setObjectName("ChipBtn")
         self.filter_unnamed_btn.setFixedHeight(32)
-        self.filter_unnamed_btn.setIconSize(QSize(12, 12))
         self.filter_unnamed_btn.setCursor(Qt.PointingHandCursor)
         self.filter_unnamed_btn.clicked.connect(self._toggle_hide_unnamed)
         ctrl.addWidget(self.filter_unnamed_btn)
@@ -372,9 +370,6 @@ class BlueSnapFlyout(QWidget):
     def _sync_filter_unnamed_btn(self) -> None:
         active = bool(self.config_store.config.hide_unnamed_scan)
         self.filter_unnamed_btn.setProperty("active", "true" if active else "false")
-        self.filter_unnamed_btn.setIcon(
-            make_check_icon(self.palette.primary_btn_text, 12) if active else QIcon()
-        )
         self.filter_unnamed_btn.style().unpolish(self.filter_unnamed_btn)
         self.filter_unnamed_btn.style().polish(self.filter_unnamed_btn)
         self.filter_unnamed_btn.update()
