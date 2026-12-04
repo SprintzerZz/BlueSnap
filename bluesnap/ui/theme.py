@@ -403,18 +403,52 @@ def build_stylesheet(p: ThemePalette) -> str:
         border-color: {p.danger};
         color: {p.danger};
     }}
-    QComboBox {{
-        background-color: {p.raised_bg};
-        border: 1px solid {p.border_strong};
-        border-radius: 8px;
-        padding: 4px 10px;
-        color: {p.text_primary};
-        font-size: 12px;
-    }}
-    QComboBox QAbstractItemView {{
+    QMenu {{
         background-color: {p.card_bg};
         border: 1px solid {p.border_strong};
-        selection-background-color: {p.raised_bg};
-        selection-color: {p.text_primary};
+        border-radius: 8px;
+        padding: 4px;
+        color: {p.text_primary};
+        font-size: 12.5px;
+    }}
+    QMenu::item {{
+        padding: 6px 12px;
+        border-radius: 6px;
+    }}
+    QMenu::item:selected {{
+        background-color: {p.raised_bg};
+        color: {p.text_primary};
+    }}
+    QMenu::separator {{
+        height: 1px;
+        background: {p.border};
+        margin: 4px 8px;
+    }}
+    QFrame#StepperBox {{
+        background-color: {p.surface_recessed};
+        border: 1px solid {p.border};
+        border-radius: 8px;
+    }}
+    QPushButton#StepperBtn {{
+        background-color: transparent;
+        border: none;
+        border-radius: 6px;
+        color: {p.text_secondary};
+        font-size: 14px;
+        font-weight: 500;
+        padding: 0px;
+    }}
+    QPushButton#StepperBtn:hover {{
+        background-color: {p.raised_bg};
+        color: {p.text_primary};
+    }}
+    QPushButton#StepperBtn:disabled {{
+        color: {p.text_muted};
+    }}
+    QLabel#StepperValue {{
+        font-family: {MONO_FONT_STACK};
+        font-size: 12px;
+        font-weight: 500;
+        color: {p.text_primary};
     }}
     """

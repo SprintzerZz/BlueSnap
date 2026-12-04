@@ -186,6 +186,113 @@ class VectorIconButton(QPushButton):
                 p.drawEllipse(QRectF(cx + dx - 1.1, cy - 1.1, 2.2, 2.2))
 
 
+class CompactSegmentedControl(QFrame):
+    """Tactile recessed segmented control (e.g., 系统 | 深色 | 浅色) replacing ugly QComboBox."""
+
+    value_changed = Signal(str)
+
+    def __init__(
+        self,
+        options: list[tuple[str, str]],
+        current: str,
+        parent: QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.setObjectName("AncStrip")
+        self.setFixedHeight(32)
+        self._value = current
+        self._buttons: dict[str, QPushButton] = {}
+
+        row = QHBoxLayout(self)
+        row.setContentsMargins(2, 2, 2, 2)
+        row.setSpacing(2)
+
+        for label, val in options:
+            btn = QPushButton(label)
+            btn.setObjectName("AncBtn")
+            btn.setCursor(Qt.PointingHandCursor)
+            btn.setFixedHeight(26)
+            btn.setMinimumWidth(44)
+            btn.setProperty("active", "true" if val == current else "false")
+            btn.clicked.connect(lambda _checked=False, v=val: self.set_value(v, emit=True))
+            row.addWidget(btn)
+            self._buttons[val] = btn
+
+    def set_value(self, val: str, emit: bool = False) -> None:
+        if val not in self._buttons:
+            return
+        changed = val != self._value
+        self._value = val
+        for k, btn in self._buttons.items():
+            btn.setProperty("active", "true" if k == val else "false")
+            btn.style().unpolish(btn)
+            btn.style().polish(btn)
+            btn.update()
+        if emit and changed:
+            self.value_changed.emit(val)
+
+
+class NumericStepper(QFrame):
+    """Tactile hardware stepper (− 20% +) with tabular monospace readout."""
+
+    value_changed = Signal(int)
+
+    def __init__(
+        self,
+        value: int,
+        minimum: int = 10,
+        maximum: int = 50,
+        step: int = 5,
+        suffix: str = "%",
+        parent: QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.setObjectName("StepperBox")
+        self.setFixedSize(108, 32)
+        self._value = value
+        self._min = minimum
+        self._max = maximum
+        self._step = step
+        self._suffix = suffix
+
+        row = QHBoxLayout(self)
+        row.setContentsMargins(2, 2, 2, 2)
+        row.setSpacing(2)
+
+        self._minus = QPushButton("−")
+        self._minus.setObjectName("StepperBtn")
+        self._minus.setCursor(Qt.PointingHandCursor)
+        self._minus.setFixedSize(26, 26)
+        self._minus.clicked.connect(lambda: self._nudge(-self._step))
+        row.addWidget(self._minus)
+
+        self._lbl = QLabel(f"{value}{suffix}")
+        self._lbl.setObjectName("StepperValue")
+        self._lbl.setAlignment(Qt.AlignCenter)
+        row.addWidget(self._lbl, 1)
+
+        self._plus = QPushButton("+")
+        self._plus.setObjectName("StepperBtn")
+        self._plus.setCursor(Qt.PointingHandCursor)
+        self._plus.setFixedSize(26, 26)
+        self._plus.clicked.connect(lambda: self._nudge(self._step))
+        row.addWidget(self._plus)
+
+        self._sync_buttons()
+
+    def _nudge(self, delta: int) -> None:
+        new_val = max(self._min, min(self._max, self._value + delta))
+        if new_val != self._value:
+            self._value = new_val
+            self._lbl.setText(f"{self._value}{self._suffix}")
+            self._sync_buttons()
+            self.value_changed.emit(self._value)
+
+    def _sync_buttons(self) -> None:
+        self._minus.setEnabled(self._value > self._min)
+        self._plus.setEnabled(self._value < self._max)
+
+
 class ToggleSwitch(QWidget):
     """Tactile single-curve hardware toggle switch (accent only when ON)."""
 

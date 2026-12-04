@@ -10,7 +10,6 @@ from PySide6.QtCore import QEvent, QPoint, Qt, QTimer, Signal
 from PySide6.QtGui import QCursor, QGuiApplication
 from PySide6.QtWidgets import (
     QApplication,
-    QComboBox,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -31,6 +30,8 @@ from bluesnap.ui.theme import (
     current_palette,
 )
 from bluesnap.ui.widgets import (
+    CompactSegmentedControl,
+    NumericStepper,
     PairedDeviceCard,
     ScanDeviceCard,
     StatusLedDot,
@@ -287,10 +288,10 @@ class BlueSnapFlyout(QWidget):
             card = QFrame()
             card.setObjectName("DeviceCard")
             h = QHBoxLayout(card)
-            h.setContentsMargins(16, 12, 16, 12)
+            h.setContentsMargins(16, 10, 16, 10)
             h.setSpacing(12)
             left = QVBoxLayout()
-            left.setSpacing(4)
+            left.setSpacing(2)
             t = QLabel(title)
             t.setStyleSheet("font-weight: 500; font-size: 13px;")
             d = QLabel(desc)
@@ -307,15 +308,12 @@ class BlueSnapFlyout(QWidget):
         self.sw_autostart.toggled.connect(self.set_autostart)
         sl.insertWidget(0, _row("开机静默自启动", "登录 Windows 后自动常驻托盘监控电量", self.sw_autostart))
 
-        self.cmb_theme = QComboBox()
-        self.cmb_theme.setFixedHeight(32)
-        self.cmb_theme.addItem("跟随系统", "system")
-        self.cmb_theme.addItem("深色模式", "dark")
-        self.cmb_theme.addItem("浅色模式", "light")
-        idx = self.cmb_theme.findData(cfg.theme_mode)
-        self.cmb_theme.setCurrentIndex(max(0, idx))
-        self.cmb_theme.currentIndexChanged.connect(self._on_theme_mode_changed)
-        sl.insertWidget(1, _row("外观主题", "跟随系统或手动固定深浅外观", self.cmb_theme))
+        self.seg_theme = CompactSegmentedControl(
+            [("系统", "system"), ("深色", "dark"), ("浅色", "light")],
+            current=cfg.theme_mode,
+        )
+        self.seg_theme.value_changed.connect(self._on_theme_mode_changed)
+        sl.insertWidget(1, _row("外观主题", "跟随系统或手动固定深浅外观", self.seg_theme))
 
         self.sw_auto_audio = ToggleSwitch(self.palette, checked=cfg.auto_switch_audio_output)
         self.sw_auto_audio.toggled.connect(self._on_auto_audio_toggled)
@@ -325,14 +323,15 @@ class BlueSnapFlyout(QWidget):
         self.sw_low_bat.toggled.connect(self._on_low_bat_toggled)
         sl.insertWidget(3, _row("低电量通知", "已连接设备低于阈值时弹出系统提醒", self.sw_low_bat))
 
-        self.cmb_threshold = QComboBox()
-        self.cmb_threshold.setFixedHeight(32)
-        for pct in (10, 15, 20, 25, 30, 40):
-            self.cmb_threshold.addItem(f"{pct}%", pct)
-        th_idx = self.cmb_threshold.findData(cfg.low_battery_threshold)
-        self.cmb_threshold.setCurrentIndex(th_idx if th_idx >= 0 else 2)
-        self.cmb_threshold.currentIndexChanged.connect(self._on_threshold_changed)
-        sl.insertWidget(4, _row("低电量阈值", "低于此电量时标红并触发提醒", self.cmb_threshold))
+        self.stepper_threshold = NumericStepper(
+            value=cfg.low_battery_threshold,
+            minimum=10,
+            maximum=50,
+            step=5,
+            suffix="%",
+        )
+        self.stepper_threshold.value_changed.connect(self._on_threshold_changed)
+        sl.insertWidget(4, _row("低电量阈值", "低于此电量时标红并触发提醒", self.stepper_threshold))
 
         v.addWidget(scroll, 1)
 
@@ -543,8 +542,7 @@ class BlueSnapFlyout(QWidget):
             self.scan_count_lbl.setText(f"{total} 台")
 
     # ---- Settings Handlers ----
-    def _on_theme_mode_changed(self, _index: int) -> None:
-        mode = str(self.cmb_theme.currentData() or "system")
+    def _on_theme_mode_changed(self, mode: str) -> None:
         self.config_store.config.theme_mode = mode
         self.config_store.save()
         self.palette = current_palette(mode)
@@ -561,9 +559,8 @@ class BlueSnapFlyout(QWidget):
         self.config_store.config.low_battery_notify = val
         self.config_store.save()
 
-    def _on_threshold_changed(self, _index: int) -> None:
-        val = int(self.cmb_threshold.currentData() or 20)
-        self.config_store.config.low_battery_threshold = val
+    def _on_threshold_changed(self, val: int) -> None:
+        self.config_store.config.low_battery_threshold = int(val)
         self.config_store.save()
 
     def set_autostart(self, enabled: bool) -> None:
