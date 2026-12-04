@@ -39,34 +39,35 @@ def render_tray_icon(
         lvl = max(0, min(100, int(battery_level)))
         ring_color = QColor(battery_color(lvl, palette))
 
-        # Subtle dark backdrop circle so digits are razor sharp on both light & dark taskbars
+        # Matte graphite backdrop circle for sharp tabular readout on light & dark taskbars
         p.setPen(Qt.NoPen)
-        p.setBrush(QColor(18, 22, 28, 225))
+        p.setBrush(QColor(20, 20, 21, 238))
         p.drawEllipse(QRectF(2, 2, size - 4, size - 4))
 
         # Background track ring
         track_rect = QRectF(6, 6, size - 12, size - 12)
-        p.setPen(QPen(QColor(255, 255, 255, 45), 5.5, Qt.SolidLine, Qt.RoundCap))
+        p.setPen(QPen(QColor(237, 237, 237, 38), 5.0, Qt.SolidLine, Qt.RoundCap))
         p.setBrush(Qt.NoBrush)
         p.drawEllipse(track_rect)
 
         # Active battery progress arc (starts at 12 o'clock, sweeps clockwise)
         span_angle = -int(round((lvl / 100.0) * 360.0 * 16.0))
-        p.setPen(QPen(ring_color, 5.5, Qt.SolidLine, Qt.RoundCap))
+        p.setPen(QPen(ring_color, 5.0, Qt.SolidLine, Qt.RoundCap))
         p.drawArc(track_rect, 90 * 16, span_angle)
 
-        # Crisp centered battery number (e.g., "97", "100")
+        # Crisp centered monospace battery number
         text = str(lvl)
-        font = QFont("Segoe UI", 19 if len(text) >= 3 else 23, QFont.Bold)
+        font = QFont("Cascadia Mono", 18 if len(text) >= 3 else 22, QFont.DemiBold)
+        font.setStyleHint(QFont.Monospace)
         p.setFont(font)
-        p.setPen(QColor("#FFFFFF"))
+        p.setPen(QColor("#EDEDED"))
         p.drawText(QRectF(0, 1, size, size), Qt.AlignCenter, text)
     else:
-        # Clean Fluent blue circular Bluetooth badge
+        # Quiet matte graphite circular Bluetooth mark
         p.setPen(Qt.NoPen)
-        p.setBrush(QColor("#0078D4"))
+        p.setBrush(QColor("#1F1F22"))
         p.drawEllipse(QRectF(4, 4, size - 8, size - 8))
-        p.setPen(QPen(QColor("#FFFFFF"), 4.2, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+        p.setPen(QPen(QColor("#EDEDED"), 4.0, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
         _draw_bt_rune(p, size)
 
     p.end()
@@ -160,24 +161,24 @@ class BlueSnapTray(QObject):
             self.tray.setToolTip("BlueSnap · 蓝牙已关闭")
             return
 
-        lines: list[str] = ["BlueSnap · 极速蓝牙"]
+        lines: list[str] = ["BlueSnap"]
         connected = [d for d in self._devices if d.is_connected]
         if connected:
             for d in connected[:4]:
                 bat = f" ({d.battery.format_short()})" if (d.battery and d.battery.format_short()) else ""
                 lines.append(f"● {d.name}{bat}")
         else:
-            lines.append("当前无已连接设备 · 左键打开面板")
+            lines.append("当前无已连接设备")
         self.tray.setToolTip("\n".join(lines))
 
     def _rebuild_menu(self) -> None:
         self._menu.clear()
 
-        open_act = QAction("打开 BlueSnap 快捷面板", self._menu)
+        open_act = QAction("打开 BlueSnap", self._menu)
         open_act.triggered.connect(self.toggle_flyout_requested.emit)
         self._menu.addAction(open_act)
 
-        scan_act = QAction("极速扫描周边设备", self._menu)
+        scan_act = QAction("扫描附近设备", self._menu)
         scan_act.triggered.connect(self.open_scan_requested.emit)
         self._menu.addAction(scan_act)
 

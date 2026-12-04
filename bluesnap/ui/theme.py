@@ -1,4 +1,4 @@
-"""Windows 11 Fluent Dark/Light theme, native DWM rounded corners (no frosted halo), and QSS."""
+"""BlueSnap Graphite Precision Theme (unslop-crafted Dark/Light ramp, native DWM chrome, nested radii)."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ def _hex_to_colorref(hex_color: str) -> int:
 
 
 def apply_dwm_window_chrome(hwnd: int, palette: "ThemePalette") -> None:
-    """Apply native Windows 11 rounded corners, crisp 1px border, and drop shadow via DWM."""
+    """Apply native Windows 11 rounded corners, crisp 1px border, and shadow via DWM."""
     try:
         dwmapi = ctypes.windll.dwmapi
         DWMWA_USE_IMMERSIVE_DARK_MODE = 20
@@ -50,7 +50,7 @@ def apply_dwm_window_chrome(hwnd: int, palette: "ThemePalette") -> None:
             ctypes.byref(corner),
             ctypes.sizeof(corner),
         )
-        border_col = ctypes.c_uint32(_hex_to_colorref(palette.border_strong))
+        border_col = ctypes.c_uint32(_hex_to_colorref(palette.dwm_border))
         dwmapi.DwmSetWindowAttribute(
             ctypes.c_void_p(hwnd),
             DWMWA_BORDER_COLOR,
@@ -61,7 +61,6 @@ def apply_dwm_window_chrome(hwnd: int, palette: "ThemePalette") -> None:
         pass
 
 
-# Backwards-compatible alias
 def apply_dwm_rounded_corners(hwnd: int, dark: bool) -> None:
     apply_dwm_window_chrome(hwnd, DARK_PALETTE if dark else LIGHT_PALETTE)
 
@@ -69,75 +68,106 @@ def apply_dwm_rounded_corners(hwnd: int, dark: bool) -> None:
 @dataclass(frozen=True)
 class ThemePalette:
     dark: bool
+    # Neutral graphite surface ramp (deepest -> window -> card -> connected -> raised)
+    surface_recessed: str
     window_bg: str
     card_bg: str
     card_hover: str
     card_connected_bg: str
-    card_connected_border: str
-    surface_subtle: str
+    raised_bg: str
+    raised_hover: str
+    # Quiet hairline borders (~8% primary text)
     border: str
     border_strong: str
+    dwm_border: str
+    # Exactly three text roles
     text_primary: str
     text_secondary: str
     text_muted: str
+    # Primary neutral action (off-white on dark, charcoal on light)
+    primary_btn_bg: str
+    primary_btn_hover: str
+    primary_btn_text: str
+    # Single restrained accent (studio cobalt/sky — used sparingly)
     accent: str
     accent_hover: str
     accent_text: str
-    accent_soft: str
+    # Toned semantic colors (only for real meaning: live LED, battery health, error)
     success: str
     warning: str
     danger: str
+    # Backwards-compatible aliases
+    surface_subtle: str
+    accent_soft: str
+    card_connected_border: str
     btn_secondary_bg: str
     btn_secondary_hover: str
 
 
 DARK_PALETTE = ThemePalette(
     dark=True,
-    window_bg="#1F1F1F",
-    card_bg="#292929",
-    card_hover="#313131",
-    card_connected_bg="#1E2C3A",
-    card_connected_border="#2C4F6E",
-    surface_subtle="#171717",
-    border="#353535",
-    border_strong="#454545",
-    text_primary="#F5F5F5",
-    text_secondary="#B8B8B8",
-    text_muted="#878787",
-    accent="#60CDFF",
-    accent_hover="#7CD7FF",
-    accent_text="#0A1924",
-    accent_soft="#1B3A52",
-    success="#6CCB5F",
-    warning="#F7C948",
-    danger="#FF7B72",
-    btn_secondary_bg="#363636",
-    btn_secondary_hover="#444444",
+    surface_recessed="#0F0F10",
+    window_bg="#141415",
+    card_bg="#19191B",
+    card_hover="#1F1F22",
+    card_connected_bg="#1F1F22",
+    raised_bg="#26262A",
+    raised_hover="#2F2F34",
+    border="rgba(237, 237, 237, 0.08)",
+    border_strong="rgba(237, 237, 237, 0.14)",
+    dwm_border="#2B2B2E",
+    text_primary="#EDEDED",
+    text_secondary="#A1A1A6",
+    text_muted="#7E7E85",
+    primary_btn_bg="#EDEDED",
+    primary_btn_hover="#FFFFFF",
+    primary_btn_text="#141415",
+    accent="#38BDF8",
+    accent_hover="#56C9FA",
+    accent_text="#09151E",
+    success="#4CC38A",
+    warning="#E5A93B",
+    danger="#E5484D",
+    surface_subtle="#0F0F10",
+    accent_soft="#1B2A36",
+    card_connected_border="rgba(237, 237, 237, 0.14)",
+    btn_secondary_bg="#26262A",
+    btn_secondary_hover="#2F2F34",
 )
 
 LIGHT_PALETTE = ThemePalette(
     dark=False,
-    window_bg="#F4F5F7",
+    surface_recessed="#EFEFF1",
+    window_bg="#FAFAFA",
     card_bg="#FFFFFF",
-    card_hover="#F8FAFC",
-    card_connected_bg="#EEF6FD",
-    card_connected_border="#B7D8F4",
-    surface_subtle="#E8EAEE",
-    border="#E3E5E8",
-    border_strong="#CFCFD4",
-    text_primary="#18191C",
-    text_secondary="#555A64",
-    text_muted="#868C96",
-    accent="#0067C0",
-    accent_hover="#1677CC",
+    card_hover="#F7F7F9",
+    card_connected_bg="#FFFFFF",
+    raised_bg="#F2F2F4",
+    raised_hover="#E8E8EC",
+    border="rgba(23, 23, 23, 0.08)",
+    border_strong="rgba(23, 23, 23, 0.15)",
+    dwm_border="#D8D8DC",
+    text_primary="#171717",
+    text_secondary="#525252",
+    text_muted="#737373",
+    primary_btn_bg="#171717",
+    primary_btn_hover="#2C2C2C",
+    primary_btn_text="#FFFFFF",
+    accent="#0284C7",
+    accent_hover="#0369A1",
     accent_text="#FFFFFF",
-    accent_soft="#DCECF9",
-    success="#0F7B0F",
+    success="#16A34A",
     warning="#C17C00",
-    danger="#C42B1C",
-    btn_secondary_bg="#ECEEF1",
-    btn_secondary_hover="#E1E4E8",
+    danger="#DC2626",
+    surface_subtle="#EFEFF1",
+    accent_soft="#E0F2FE",
+    card_connected_border="rgba(23, 23, 23, 0.15)",
+    btn_secondary_bg="#F2F2F4",
+    btn_secondary_hover="#E8E8EC",
 )
+
+UI_FONT_STACK = '"Segoe UI Variable Text", "Microsoft YaHei UI", "Segoe UI", sans-serif'
+MONO_FONT_STACK = '"Cascadia Mono", "JetBrains Mono", "Consolas", monospace'
 
 
 def current_palette(theme_mode: str = "system") -> ThemePalette:
@@ -153,7 +183,7 @@ def battery_color(level: int | None, palette: ThemePalette) -> str:
         return palette.text_muted
     if level <= 20:
         return palette.danger
-    if level <= 45:
+    if level <= 40:
         return palette.warning
     return palette.success
 
@@ -161,9 +191,10 @@ def battery_color(level: int | None, palette: ThemePalette) -> str:
 def build_stylesheet(p: ThemePalette) -> str:
     return f"""
     QWidget {{
-        font-family: "Segoe UI Variable Text", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+        font-family: {UI_FONT_STACK};
         color: {p.text_primary};
         font-size: 13px;
+        font-weight: 400;
     }}
     QFrame#FlyoutRoot {{
         background-color: {p.window_bg};
@@ -171,63 +202,65 @@ def build_stylesheet(p: ThemePalette) -> str:
         border-radius: 0px;
     }}
     QLabel#BrandTitle {{
-        font-size: 15px;
-        font-weight: 700;
+        font-size: 16px;
+        font-weight: 600;
         color: {p.text_primary};
     }}
-    QLabel#SubtitleBadge {{
-        font-size: 11px;
-        font-weight: 500;
+    QLabel#LiveMeta {{
+        font-family: {MONO_FONT_STACK};
+        font-size: 12px;
+        font-weight: 400;
         color: {p.text_secondary};
-        background-color: {p.card_bg};
-        border: 1px solid {p.border};
-        border-radius: 9px;
-        padding: 2px 9px;
+    }}
+    QLabel#SectionLabel {{
+        font-size: 12px;
+        font-weight: 500;
+        color: {p.text_muted};
+        padding-left: 2px;
     }}
     QFrame#SegmentedBar {{
-        background-color: {p.surface_subtle};
+        background-color: {p.surface_recessed};
         border: 1px solid {p.border};
-        border-radius: 9px;
+        border-radius: 8px;
     }}
     QPushButton#TabBtn {{
         background-color: transparent;
-        color: {p.text_secondary};
+        color: {p.text_muted};
         border: none;
-        border-radius: 7px;
-        padding: 6px 12px;
+        border-radius: 6px;
+        padding: 4px 12px;
         font-weight: 500;
-        font-size: 12.5px;
+        font-size: 13px;
     }}
     QPushButton#TabBtn:hover {{
         color: {p.text_primary};
     }}
     QPushButton#TabBtn[active="true"] {{
-        background-color: {p.card_bg};
+        background-color: {p.raised_bg};
         color: {p.text_primary};
-        font-weight: 600;
         border: 1px solid {p.border};
     }}
     QPushButton#IconBtn {{
         background-color: transparent;
         border: 1px solid transparent;
-        border-radius: 7px;
+        border-radius: 8px;
         color: {p.text_secondary};
         padding: 0px;
     }}
     QPushButton#IconBtn:hover {{
-        background-color: {p.card_hover};
+        background-color: {p.raised_bg};
         border-color: {p.border};
         color: {p.text_primary};
     }}
     QPushButton#IconBtn[active="true"] {{
-        background-color: {p.accent_soft};
+        background-color: {p.raised_bg};
+        border-color: {p.border_strong};
         color: {p.accent};
-        border-color: {p.accent};
     }}
     QFrame#DeviceCard {{
         background-color: {p.card_bg};
         border: 1px solid {p.border};
-        border-radius: 10px;
+        border-radius: 12px;
     }}
     QFrame#DeviceCard:hover {{
         background-color: {p.card_hover};
@@ -237,33 +270,40 @@ def build_stylesheet(p: ThemePalette) -> str:
         background-color: {p.card_connected_bg};
         border: 1px solid {p.card_connected_border};
     }}
+    QFrame#BatteryDeck {{
+        background-color: {p.surface_recessed};
+        border: 1px solid {p.border};
+        border-radius: 8px;
+    }}
     QPushButton#PrimaryPill {{
-        background-color: {p.accent};
-        color: {p.accent_text};
+        background-color: {p.primary_btn_bg};
+        color: {p.primary_btn_text};
         border: none;
-        border-radius: 7px;
-        padding: 5px 12px;
-        font-weight: 600;
+        border-radius: 8px;
+        padding: 0px 12px;
+        font-weight: 500;
         font-size: 12px;
     }}
     QPushButton#PrimaryPill:hover {{
-        background-color: {p.accent_hover};
+        background-color: {p.primary_btn_hover};
     }}
     QPushButton#PrimaryPill:disabled {{
-        background-color: {p.btn_secondary_bg};
+        background-color: {p.raised_bg};
         color: {p.text_muted};
     }}
     QPushButton#SecondaryPill {{
-        background-color: {p.btn_secondary_bg};
-        color: {p.text_primary};
+        background-color: {p.raised_bg};
+        color: {p.text_secondary};
         border: 1px solid {p.border};
-        border-radius: 7px;
-        padding: 5px 12px;
+        border-radius: 8px;
+        padding: 0px 12px;
         font-weight: 500;
         font-size: 12px;
     }}
     QPushButton#SecondaryPill:hover {{
-        background-color: {p.btn_secondary_hover};
+        background-color: {p.raised_hover};
+        color: {p.text_primary};
+        border-color: {p.border_strong};
     }}
     QPushButton#SecondaryPill:disabled {{
         color: {p.text_muted};
@@ -272,46 +312,61 @@ def build_stylesheet(p: ThemePalette) -> str:
         background-color: {p.card_bg};
         color: {p.text_secondary};
         border: 1px solid {p.border};
-        border-radius: 11px;
-        padding: 3px 10px;
-        font-size: 11px;
+        border-radius: 8px;
+        padding: 4px 12px;
+        font-size: 12px;
+        font-weight: 400;
+    }}
+    QPushButton#ChipBtn:hover {{
+        background-color: {p.raised_bg};
+        color: {p.text_primary};
     }}
     QPushButton#ChipBtn[active="true"] {{
-        background-color: {p.accent_soft};
-        color: {p.accent};
-        border-color: {p.accent};
-        font-weight: 600;
+        background-color: {p.raised_bg};
+        color: {p.text_primary};
+        border-color: {p.border_strong};
+        font-weight: 500;
     }}
     QFrame#AncStrip {{
-        background-color: {p.surface_subtle};
+        background-color: {p.surface_recessed};
         border: 1px solid {p.border};
         border-radius: 8px;
     }}
     QPushButton#AncBtn {{
         background-color: transparent;
-        color: {p.text_secondary};
+        color: {p.text_muted};
         border: none;
         border-radius: 6px;
-        padding: 5px 8px;
+        padding: 4px 8px;
         font-size: 12px;
         font-weight: 500;
     }}
     QPushButton#AncBtn:hover {{
-        background-color: {p.card_hover};
         color: {p.text_primary};
+        background-color: {p.raised_bg};
     }}
     QPushButton#AncBtn[active="true"] {{
-        background-color: {p.accent};
-        color: {p.accent_text};
-        font-weight: 600;
+        background-color: {p.primary_btn_bg};
+        color: {p.primary_btn_text};
+        font-weight: 500;
     }}
-    QLabel#VendorTag {{
-        font-size: 10px;
-        font-weight: 600;
-        color: {p.accent};
-        background-color: {p.accent_soft};
-        border-radius: 4px;
-        padding: 1px 5px;
+    QLabel#MonoMeta {{
+        font-family: {MONO_FONT_STACK};
+        font-size: 11px;
+        font-weight: 400;
+        color: {p.text_muted};
+    }}
+    QPushButton#FooterLink {{
+        background-color: transparent;
+        border: none;
+        border-radius: 6px;
+        color: {p.text_muted};
+        font-size: 12px;
+        padding: 4px 8px;
+    }}
+    QPushButton#FooterLink:hover {{
+        color: {p.text_primary};
+        background-color: {p.raised_bg};
     }}
     QScrollArea {{
         background: transparent;
@@ -322,7 +377,7 @@ def build_stylesheet(p: ThemePalette) -> str:
     }}
     QScrollBar:vertical {{
         background: transparent;
-        width: 5px;
+        width: 4px;
         margin: 2px 0;
     }}
     QScrollBar::handle:vertical {{
@@ -333,28 +388,33 @@ def build_stylesheet(p: ThemePalette) -> str:
     QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{
         height: 0px;
     }}
+    QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{
+        background: transparent;
+    }}
     QLabel#StatusBanner {{
         font-size: 12px;
-        padding: 7px 11px;
+        padding: 8px 12px;
         border-radius: 8px;
         background-color: {p.card_bg};
-        border: 1px solid {p.border};
+        border: 1px solid {p.border_strong};
         color: {p.text_secondary};
     }}
     QLabel#StatusBanner[error="true"] {{
         border-color: {p.danger};
         color: {p.danger};
     }}
-    QComboBox, QSpinBox {{
-        background-color: {p.card_bg};
+    QComboBox {{
+        background-color: {p.raised_bg};
         border: 1px solid {p.border_strong};
-        border-radius: 6px;
-        padding: 4px 8px;
+        border-radius: 8px;
+        padding: 4px 10px;
         color: {p.text_primary};
+        font-size: 12px;
     }}
     QComboBox QAbstractItemView {{
         background-color: {p.card_bg};
         border: 1px solid {p.border_strong};
-        selection-background-color: {p.accent_soft};
+        selection-background-color: {p.raised_bg};
+        selection-color: {p.text_primary};
     }}
     """
