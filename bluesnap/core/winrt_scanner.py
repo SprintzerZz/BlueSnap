@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import re
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import datetime
 from typing import Any
 
@@ -384,6 +386,140 @@ class PassiveVendorAdvListener:
             self._watcher = None
 
 
+_LE_COMPANION_PREFIX_RE = re.compile(r"^(?:le-p-|le[-_\s]|ble[-_\s])(.+)$", re.IGNORECASE)
+
+
+def is_ble_rpa(mac: str) -> bool:
+    """Return True if a 48-bit MAC is a BLE Resolvable Private Address (top two bits == 01)."""
+    clean = normalize_mac(mac)
+    if len(clean) != 12:
+        return False
+    try:
+        msb = int(clean[:2], 16)
+    except ValueError:
+        return False
+    return (msb & 0xC0) == 0x40
+
+
+def strip_le_companion_prefix(name: str) -> str | None:
+    """Strip common vendor BLE companion prefixes (LE-, LE_, LE-P-, BLE-) and return base name."""
+    m = _LE_COMPANION_PREFIX_RE.match((name or "").strip())
+    if not m:
+        return None
+    base = m.group(1).strip()
+    return base or None
+
+
+def deduplicate_scan_results(
+    devices: list[DiscoveredDevice],
+    paired_names: set[str] | None = None,
+) -> list[DiscoveredDevice]:
+    """Deduplicate rotating BLE RPAs, merge dual-mode LE shadows into Classic, and hide paired LE beacons.
+
+    Prevents TWS earbuds (e.g. Bose / Sony / JBL) from showing 3+ identical entries under
+    rotating random RPAs or companion `LE-<Name>` beacons for already-paired headsets.
+    """
+    paired_norm = {n.strip().casefold() for n in (paired_names or set()) if n and n.strip()}
+    for n in list(paired_norm):
+        stripped = strip_le_companion_prefix(n)
+        if stripped:
+            paired_norm.add(stripped.casefold())
+
+    # 1. Drop BLE-only companion shadows whose base name is already paired
+    filtered: list[DiscoveredDevice] = []
+    for d in devices:
+        if d.protocol == DeviceProtocol.BLE and not d.is_unnamed:
+            base = strip_le_companion_prefix(d.name)
+            if base and base.casefold() in paired_norm:
+                continue
+        filtered.append(d)
+
+    # 2. Index named Classic / Dual devices so `LE-<Name>` BLE shadows merge into them
+    classic_by_name: dict[str, DiscoveredDevice] = {}
+    working: list[DiscoveredDevice] = []
+    for d in filtered:
+        cloned = replace(d)
+        working.append(cloned)
+        if not cloned.is_unnamed and cloned.protocol in (DeviceProtocol.CLASSIC, DeviceProtocol.DUAL):
+            key = cloned.name.strip().casefold()
+            prev = classic_by_name.get(key)
+            if prev is None or (cloned.rssi or -120) > (prev.rssi or -120):
+                classic_by_name[key] = cloned
+
+    after_le_merge: list[DiscoveredDevice] = []
+    for d in working:
+        if d.protocol == DeviceProtocol.BLE and not d.is_unnamed:
+            base = strip_le_companion_prefix(d.name)
+            if base and base.casefold() in classic_by_name:
+                target = classic_by_name[base.casefold()]
+                target.protocol = DeviceProtocol.DUAL
+                if target.rssi is None and d.rssi is not None:
+                    target.rssi = d.rssi
+                if target.battery_hint is None and d.battery_hint is not None:
+                    target.battery_hint = d.battery_hint
+                continue
+        after_le_merge.append(d)
+
+    # 3. Collapse duplicate named entries (rotating BLE RPAs, L+R buds, Classic+BLE same name)
+    unnamed: list[DiscoveredDevice] = []
+    named_groups: dict[str, list[DiscoveredDevice]] = {}
+    for d in after_le_merge:
+        if d.is_unnamed:
+            unnamed.append(d)
+        else:
+            named_groups.setdefault(d.name.strip().casefold(), []).append(d)
+
+    result: list[DiscoveredDevice] = []
+    for group in named_groups.values():
+        if len(group) == 1:
+            result.append(group[0])
+            continue
+
+        # Keep distinct public-MAC Classic devices if NO BLE / RPA entry is involved
+        has_ble_or_rpa = any(
+            c.protocol == DeviceProtocol.BLE or is_ble_rpa(c.address) for c in group
+        )
+        if not has_ble_or_rpa:
+            result.extend(group)
+            continue
+
+        newest_ts = max(c.last_seen for c in group)
+
+        def _score(c: DiscoveredDevice) -> tuple[int, int, int, int, float]:
+            proto_rank = 2 if c.protocol in (DeviceProtocol.CLASSIC, DeviceProtocol.DUAL) else 1
+            fresh_rank = 1 if (proto_rank == 2 or (newest_ts - c.last_seen).total_seconds() <= 4.0) else 0
+            aep_rank = 1 if c.device_id else 0
+            rssi_rank = c.rssi if c.rssi is not None else -120
+            return (proto_rank, fresh_rank, aep_rank, rssi_rank, c.last_seen.timestamp())
+
+        winner = max(group, key=_score)
+        if winner.protocol == DeviceProtocol.CLASSIC and any(
+            c.protocol in (DeviceProtocol.BLE, DeviceProtocol.DUAL) for c in group
+        ):
+            winner.protocol = DeviceProtocol.DUAL
+        if winner.rssi is None:
+            rssis = [c.rssi for c in group if c.rssi is not None]
+            if rssis:
+                winner.rssi = max(rssis)
+        if winner.battery_hint is None:
+            for c in group:
+                if c.battery_hint is not None:
+                    winner.battery_hint = c.battery_hint
+                    break
+        result.append(winner)
+
+    result.extend(unnamed)
+    result.sort(
+        key=lambda d: (
+            1 if d.is_unnamed else 0,
+            1 if (d.protocol == DeviceProtocol.BLE and strip_le_companion_prefix(d.name)) else 0,
+            -(d.rssi if d.rssi is not None else -120),
+            d.name.lower(),
+        )
+    )
+    return result
+
+
 class FastBluetoothScanner:
     """Parallel streaming scanner combining BLE Active Advertisement + Classic/BLE AEP Watchers.
 
@@ -405,6 +541,7 @@ class FastBluetoothScanner:
 
         self._devices: dict[str, DiscoveredDevice] = {}
         self._paired_macs: set[str] = set()
+        self._paired_names: set[str] = set()
         self._ble_adv_watcher: BluetoothLEAdvertisementWatcher | None = None
         self._aep_watchers: list[DeviceWatcher] = []
         self._running = False
@@ -422,13 +559,9 @@ class FastBluetoothScanner:
 
         def _do_emit() -> None:
             self._emit_pending = False
-            ordered = sorted(
-                self._devices.values(),
-                key=lambda d: (
-                    1 if d.is_unnamed else 0,
-                    -(d.rssi if d.rssi is not None else -120),
-                    d.name.lower(),
-                ),
+            ordered = deduplicate_scan_results(
+                list(self._devices.values()),
+                paired_names=self._paired_names,
             )
             self._on_results(ordered)
 
@@ -463,6 +596,10 @@ class FastBluetoothScanner:
                 if self._on_battery_adv is not None:
                     self._on_battery_adv(mac, None, b"", svc_data)
                 battery_hint = parse_ble_vendor_advertisement(service_data_map=svc_data)
+
+            # Non-connectable BLE beacons (iBeacons, Find My, AirDrop, Nearby Share) cannot be paired
+            if not is_connectable:
+                return
 
             # Use detected exact Apple/Fast Pair model name when local_name is empty
             if not local_name and battery_hint is not None and battery_hint.model_hint:
@@ -571,10 +708,16 @@ class FastBluetoothScanner:
         except Exception:
             pass
 
-    async def start(self, duration_seconds: int = 12, paired_macs: set[str] | None = None) -> None:
+    async def start(
+        self,
+        duration_seconds: int = 12,
+        paired_macs: set[str] | None = None,
+        paired_names: set[str] | None = None,
+    ) -> None:
         self.stop()
         self._devices.clear()
         self._paired_macs = {m.upper() for m in (paired_macs or set())}
+        self._paired_names = {n.strip() for n in (paired_names or set()) if n and n.strip()}
         self._running = True
 
         # 1. Start Active BLE Advertisement Watcher (milliseconds latency!)

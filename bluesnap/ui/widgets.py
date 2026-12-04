@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 
 from PySide6.QtCore import QEasingCurve, QPointF, QPropertyAnimation, QRectF, Qt, Property, Signal
-from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
+from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -30,6 +30,25 @@ from bluesnap.models import (
 from bluesnap.ui.theme import MONO_FONT_STACK, ThemePalette, battery_color
 
 ICON_STROKE = 1.5
+
+
+def make_check_icon(color: str, size: int = 12) -> QIcon:
+    """Create a crisp 2x HiDPI vector checkmark icon for active toggle chips."""
+    dpr = 2
+    px = QPixmap(size * dpr, size * dpr)
+    px.fill(Qt.transparent)
+    px.setDevicePixelRatio(float(dpr))
+    p = QPainter(px)
+    p.setRenderHint(QPainter.Antialiasing)
+    pen = QPen(QColor(color), 1.8, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin)
+    p.setPen(pen)
+    path = QPainterPath()
+    path.moveTo(size * 0.16, size * 0.54)
+    path.lineTo(size * 0.42, size * 0.78)
+    path.lineTo(size * 0.86, size * 0.24)
+    p.drawPath(path)
+    p.end()
+    return QIcon(px)
 
 
 def _draw_charge_bolt(p: QPainter, x: float, y: float, h: float, color: QColor) -> None:
@@ -897,10 +916,19 @@ class ScanDeviceCard(QFrame):
 
         proto = "BLE" if candidate.protocol == DeviceProtocol.BLE else ("Dual" if candidate.protocol == DeviceProtocol.DUAL else "Classic")
         rssi_str = f" · {candidate.rssi} dBm" if candidate.rssi is not None else ""
-        meta = QLabel(f"{proto} · {candidate.formatted_mac}{rssi_str}")
+        short_mac = candidate.formatted_mac[-5:] if len(candidate.formatted_mac) >= 5 else candidate.formatted_mac
+        if candidate.rssi is not None:
+            meta_text = f"{proto} · {candidate.rssi} dBm · {short_mac}"
+        else:
+            meta_text = f"{proto} · {candidate.formatted_mac}"
+        full_tip = f"{candidate.name}\n{proto} · {candidate.formatted_mac}{rssi_str}"
+        name_lbl.setToolTip(full_tip)
+
+        meta = ElidedLabel(meta_text)
         meta.setObjectName("MonoMeta")
-        sub_row.addWidget(meta)
-        sub_row.addStretch(1)
+        meta.setFixedHeight(16)
+        meta.setToolTip(full_tip)
+        sub_row.addWidget(meta, 1)
         mid.addLayout(sub_row)
         root.addLayout(mid, 1)
 

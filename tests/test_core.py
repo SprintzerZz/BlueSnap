@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta
 import tempfile
 from pathlib import Path
 
@@ -14,10 +15,17 @@ from bluesnap.core.win32_bluetooth import (
     extract_mac_from_id,
     read_pnp_batteries,
 )
+from bluesnap.core.winrt_scanner import (
+    deduplicate_scan_results,
+    is_ble_rpa,
+    strip_le_companion_prefix,
+)
 from bluesnap.models import (
     BatteryInfo,
     BatterySource,
     DeviceCategory,
+    DeviceProtocol,
+    DiscoveredDevice,
     infer_category,
     normalize_mac,
 )
@@ -130,3 +138,81 @@ def test_win32_native_queries_run_cleanly() -> None:
     for ep in eps:
         assert len(ep.mac) == 12
         assert ep.endpoint_id
+
+
+def test_ble_rpa_and_le_prefix_helpers() -> None:
+    assert is_ble_rpa("5DB11E3502E6") is True
+    assert is_ble_rpa("4FCAFA50AFC3") is True
+    assert is_ble_rpa("001122334455") is False
+    assert is_ble_rpa("C45566778899") is False
+
+    assert strip_le_companion_prefix("LE-StudioHeadset") == "StudioHeadset"
+    assert strip_le_companion_prefix("LE_WH-1000XM5") == "WH-1000XM5"
+    assert strip_le_companion_prefix("LE-P-QC Earbuds") == "QC Earbuds"
+    assert strip_le_companion_prefix("BLE-Mouse") == "Mouse"
+    assert strip_le_companion_prefix("Lenovo Mouse") is None
+
+
+def test_deduplicate_scan_results_collapses_rpas_and_paired_le_beacons() -> None:
+    now = datetime.now()
+    raw = [
+        # 3 rotating BLE RPAs for an already-paired headset -> should all be hidden
+        DiscoveredDevice(
+            address="5D0000000001", name="LE-PairedBuds", protocol=DeviceProtocol.BLE,
+            rssi=-35, last_seen=now,
+        ),
+        DiscoveredDevice(
+            address="550000000002", name="LE-PairedBuds", protocol=DeviceProtocol.BLE,
+            rssi=-36, last_seen=now,
+        ),
+        # 3 rotating BLE RPAs for an unpaired BLE device -> collapse to 1 (freshest strongest)
+        DiscoveredDevice(
+            address="4F0000000001", name="LE-StudioEarbuds", protocol=DeviceProtocol.BLE,
+            rssi=-32, last_seen=now - timedelta(seconds=10),  # stale RPA
+        ),
+        DiscoveredDevice(
+            address="5A0000000002", name="LE-StudioEarbuds", protocol=DeviceProtocol.BLE,
+            rssi=-38, last_seen=now, device_id="aep-fresh-strong",
+        ),
+        DiscoveredDevice(
+            address="6B0000000003", name="LE-StudioEarbuds", protocol=DeviceProtocol.BLE,
+            rssi=-50, last_seen=now,
+        ),
+        # Dual-mode headset: Classic + LE shadow -> merge into 1 DUAL entry keeping Classic MAC
+        DiscoveredDevice(
+            address="001122334455", name="Studio Cans", protocol=DeviceProtocol.CLASSIC,
+            rssi=None, device_id="classic-aep-id", last_seen=now,
+        ),
+        DiscoveredDevice(
+            address="5E0000000099", name="LE-Studio Cans", protocol=DeviceProtocol.BLE,
+            rssi=-40, last_seen=now,
+        ),
+        # Two genuinely separate Classic speakers with public MACs -> both kept
+        DiscoveredDevice(
+            address="001122000001", name="JBL Flip", protocol=DeviceProtocol.CLASSIC,
+            rssi=-45, last_seen=now,
+        ),
+        DiscoveredDevice(
+            address="001122000002", name="JBL Flip", protocol=DeviceProtocol.CLASSIC,
+            rssi=-60, last_seen=now,
+        ),
+    ]
+
+    deduped = deduplicate_scan_results(raw, paired_names={"PairedBuds"})
+    names = [d.name for d in deduped]
+    assert "LE-PairedBuds" not in names
+    assert names.count("LE-StudioEarbuds") == 1
+    assert names.count("Studio Cans") == 1
+    assert "LE-Studio Cans" not in names
+    assert names.count("JBL Flip") == 2
+
+    studio_eb = next(d for d in deduped if d.name == "LE-StudioEarbuds")
+    assert studio_eb.address == "5A0000000002"
+
+    studio_cans = next(d for d in deduped if d.name == "Studio Cans")
+    assert studio_cans.address == "001122334455"
+    assert studio_cans.protocol == DeviceProtocol.DUAL
+    assert studio_cans.rssi == -40
+
+    # Real non-LE devices should sort above LE- companion beacons
+    assert names.index("Studio Cans") < names.index("LE-StudioEarbuds")

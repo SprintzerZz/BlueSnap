@@ -320,12 +320,18 @@ def build_stylesheet(p: ThemePalette) -> str:
     QPushButton#ChipBtn:hover {{
         background-color: {p.raised_bg};
         color: {p.text_primary};
+        border-color: {p.border_strong};
     }}
     QPushButton#ChipBtn[active="true"] {{
-        background-color: {p.raised_bg};
-        color: {p.text_primary};
-        border-color: {p.border_strong};
+        background-color: {p.accent_soft};
+        color: {p.accent};
+        border: 1px solid {p.accent};
         font-weight: 500;
+    }}
+    QPushButton#ChipBtn[active="true"]:hover {{
+        background-color: {p.accent_soft};
+        color: {p.accent};
+        border-color: {p.accent};
     }}
     QFrame#AncStrip {{
         background-color: {p.surface_recessed};

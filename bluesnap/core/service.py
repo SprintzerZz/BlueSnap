@@ -306,11 +306,16 @@ class BlueSnapService(QObject):
 
     def start_scan(self) -> None:
         paired_macs = set(self._devices.keys())
+        paired_names = {d.name for d in self._devices.values() if d.name}
         duration = self.config_store.config.scan_duration_seconds
 
         async def _task():
             self._passive_adv.stop()
-            await self._scanner.start(duration_seconds=duration, paired_macs=paired_macs)
+            await self._scanner.start(
+                duration_seconds=duration,
+                paired_macs=paired_macs,
+                paired_names=paired_names,
+            )
 
         self.scan_state_changed.emit(True)
         self.bridge.submit(_task())
