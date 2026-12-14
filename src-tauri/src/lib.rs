@@ -198,9 +198,21 @@ async fn set_autostart(state: State<'_, SharedState>, enabled: bool) -> Result<(
 
 #[tauri::command]
 fn open_windows_bt_settings() -> Result<(), String> {
-    let _ = std::process::Command::new("cmd")
-        .args(["/C", "start", "", "ms-settings:bluetooth"])
-        .spawn();
+    use windows::core::w;
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::Shell::ShellExecuteW;
+    use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+
+    unsafe {
+        ShellExecuteW(
+            HWND::default(),
+            w!("open"),
+            w!("ms-settings:bluetooth"),
+            None,
+            None,
+            SW_SHOWNORMAL,
+        );
+    }
     Ok(())
 }
 
