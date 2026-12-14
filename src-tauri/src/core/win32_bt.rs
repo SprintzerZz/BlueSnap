@@ -39,7 +39,11 @@ use windows::Win32::System::Com::{
     CoCreateInstance, CoInitializeEx, CoTaskMemFree, CoUninitialize, CLSCTX_ALL,
     COINIT_MULTITHREADED,
 };
-use windows::Win32::UI::WindowsAndMessaging::GetCursorPos;
+use windows::Win32::UI::WindowsAndMessaging::{
+    GetCursorPos, GetWindowLongW, SetWindowLongW, SetWindowPos, GWL_STYLE, SWP_FRAMECHANGED,
+    SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, WS_BORDER, WS_CAPTION, WS_DLGFRAME,
+    WS_THICKFRAME,
+};
 
 // ---------------------------------------------------------------------------
 // MAC Extraction from Windows PnP / Core Audio IDs
@@ -656,6 +660,23 @@ pub fn apply_dwm_window_chrome(hwnd_raw: isize, dark: bool) {
     let corner: i32 = DWMWCP_ROUND.0;
     let border_col: u32 = hex_to_colorref(if dark { "#2B2B2E" } else { "#D8D8DC" });
     unsafe {
+        // Remove Win32 thick/caption frame styles that cause a bright white border on frameless WebView2 windows
+        let cur_style = GetWindowLongW(hwnd, GWL_STYLE) as u32;
+        let clean_style =
+            cur_style & !(WS_THICKFRAME.0 | WS_CAPTION.0 | WS_BORDER.0 | WS_DLGFRAME.0);
+        if clean_style != cur_style {
+            SetWindowLongW(hwnd, GWL_STYLE, clean_style as i32);
+            let _ = SetWindowPos(
+                hwnd,
+                HWND::default(),
+                0,
+                0,
+                0,
+                0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED,
+            );
+        }
+
         let _ = DwmSetWindowAttribute(
             hwnd,
             DWMWA_USE_IMMERSIVE_DARK_MODE,

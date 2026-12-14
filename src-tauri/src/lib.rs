@@ -40,12 +40,18 @@ pub fn show_flyout(app: &AppHandle<Wry>, open_scan: bool) {
     let (x, y) = compute_flyout_position(phys_w, phys_h, margin);
     let _ = win.set_position(PhysicalPosition::new(x, y));
 
+    let dark = {
+        let st = app.state::<SharedState>();
+        let svc = st.service.clone();
+        tauri::async_runtime::block_on(async move { svc.snapshot().await.resolved_dark })
+    };
+    let bg = if dark {
+        tauri::window::Color(0x14, 0x14, 0x15, 255)
+    } else {
+        tauri::window::Color(0xFA, 0xFA, 0xFA, 255)
+    };
+    let _ = win.set_background_color(Some(bg));
     if let Ok(hwnd) = win.hwnd() {
-        let dark = {
-            let st = app.state::<SharedState>();
-            let svc = st.service.clone();
-            tauri::async_runtime::block_on(async move { svc.snapshot().await.resolved_dark })
-        };
         apply_dwm_window_chrome(hwnd.0 as isize, dark);
     }
 

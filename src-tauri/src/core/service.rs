@@ -238,6 +238,12 @@ impl BlueSnapService {
             );
         }
         if let Some(win) = self.app.get_webview_window("main") {
+            let bg = if snap.resolved_dark {
+                tauri::window::Color(0x14, 0x14, 0x15, 255)
+            } else {
+                tauri::window::Color(0xFA, 0xFA, 0xFA, 255)
+            };
+            let _ = win.set_background_color(Some(bg));
             if let Ok(hwnd) = win.hwnd() {
                 apply_dwm_window_chrome(hwnd.0 as isize, snap.resolved_dark);
             }
