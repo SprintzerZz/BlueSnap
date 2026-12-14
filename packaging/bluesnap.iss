@@ -1,8 +1,8 @@
 ; Inno Setup 6 installer script for BlueSnap (Windows 10/11 x64)
-; Build via: iscc /DAppVersion=0.1.0 packaging\bluesnap.iss
+; Build via: iscc /DAppVersion=0.2.0 packaging\bluesnap.iss
 
 #ifndef AppVersion
-  #define AppVersion "0.1.0"
+  #define AppVersion "0.2.0"
 #endif
 
 #define AppName "BlueSnap"
@@ -25,7 +25,7 @@ AllowNoIcons=yes
 LicenseFile=..\LICENSE
 OutputDir=..\release
 OutputBaseFilename=BlueSnap-v{#AppVersion}-win64-setup
-SetupIconFile=..\assets\bluesnap.ico
+SetupIconFile=..\src-tauri\icons\icon.ico
 UninstallDisplayIcon={app}\{#AppExeName}
 Compression=lzma2/ultra64
 SolidCompression=yes

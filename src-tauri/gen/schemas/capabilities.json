@@ -1,1 +1,1 @@
-{"default":{"identifier":"default","description":"Default capabilities for BlueSnap main flyout window","local":true,"windows":["main"],"permissions":["core:default","core:event:default","core:window:default"]}}
+{"default":{"identifier":"default","description":"Default capabilities for BlueSnap main flyout window","local":true,"windows":["main"],"permissions":["core:default","core:event:default","core:window:default","core:window:allow-start-dragging"]}}

@@ -10,8 +10,8 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D4?logo=windows" alt="Windows 10/11"/>
-  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+"/>
-  <img src="https://img.shields.io/badge/UI-PySide6%20Fluent%20DWM-41CD52" alt="PySide6"/>
+  <img src="https://img.shields.io/badge/Rust-Tauri%202-DEA584?logo=rust&logoColor=white" alt="Rust + Tauri 2"/>
+  <img src="https://img.shields.io/badge/UI-Arke--Inspired%20DWM-FB923C" alt="Arke-Inspired UI"/>
   <img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License"/>
 </p>
 
@@ -41,9 +41,10 @@ Windows 原生蓝牙在日常使用中长期存在几个高频痛点：
   - 优先级融合：**厂商 RFCOMM 原生协议** → **BLE 厂商广播后台被动监听** → **Win32 SetupAPI `DEVPKEY_Bluetooth_Battery`（~15ms）** → **WinRT BLE GATT `0x180F`（指数退避）**。
   - 任务栏托盘实时绘制高分圆环进度条 + 精确数字电量，支持低电量桌面提醒与 `WM_POWERBROADCAST` 休眠唤醒自动刷新。
 - **常驻复用 RFCOMM 长连接池（`RfcommPool`）**
-  - 每台已连耳机维护 1 条带独立后台读协程的 WinRT `StreamSocket`，彻底避免高频轮询或连续切换降噪时的 `WSAEADDRINUSE` 端口占用与超时断连。
-- **原生 Windows 11 Fluent 外观**
-  - 原生 DWM 圆角 + 1px 细边阴影（零外圈毛玻璃白边），支持深色 / 浅色 / 跟随系统主题、设备置顶、托盘右键快捷菜单与无黑框开机静默自启动。
+  - 每台已连耳机维护 1 条常驻 RFCOMM 连接（WinRT `StreamSocket` + 针对 Bose QC Earbuds 的原生 Winsock `AF_BTH` 裸通道兜底），彻底避免高频轮询或连续切换降噪时的 `WSAEADDRINUSE` 端口占用与超时断连。
+- **Arke 风格双栏工作区 + 原生 Windows 11 DWM 外观**
+  - 无白边 `660×520` 浮窗，原生 DWM 圆角 + 1px 细边框，并通过 Win32 `ShellExecuteW` 打开系统蓝牙设置（零黑框闪屏）。
+  - 内置顶部实时搜索框（`Ctrl+F`）、左侧导航栏与已连设备速览、驱动器式已连接设备卡片（分耳电量条 + 内联降噪切换）、浅色/深色/跟随系统可视化缩略图卡片，以及 10 种实时强调色与双语切换。
 
 ---
 
@@ -64,51 +65,40 @@ Windows 原生蓝牙在日常使用中长期存在几个高频痛点：
 
 ## 快速开始
 
-### 方式一：直接下载安装包（推荐，免安装 Python）
+### 方式一：直接下载安装包（推荐，约 5 MB 原生 Rust 可执行文件）
 
 前往 **[GitHub Releases](https://github.com/SprintzerZz/BlueSnap/releases/latest)** 下载最新版 Windows 10/11 64 位安装包：
 
 - **安装版（推荐）**：`BlueSnap-v*-win64-setup.exe` — 带安装向导、开始菜单快捷方式、可选开机静默自启动与标准卸载入口。
-- **绿色便携版**：`BlueSnap-v*-win64-portable.zip` — 解压后直接双击 `BlueSnap.exe` 即可运行。
+- **绿色便携版**：`BlueSnap-v*-win64-portable.zip` — 解压后直接双击 `BlueSnap.exe` 即可运行（无需 Python 或 Qt 运行时，复用 Windows 内置 WebView2）。
 
 > **SmartScreen 提示**：开源版本未购买商业代码签名证书，首次运行若 Windows 弹出安全提示，点击「**更多信息 → 仍要运行**」即可。
 
-### 方式二：从源码运行（Windows 10 2004+ / Windows 11，Python 3.11+）
+### 方式二：从源码编译运行（Windows 10 2004+ / Windows 11，Rust Stable）
 
 ```powershell
 git clone https://github.com/SprintzerZz/BlueSnap.git
-cd BlueSnap
+cd BlueSnap\src-tauri
 
-python -m venv .venv
-.\.venv\Scripts\pip.exe install -e .
+# 运行单元测试
+cargo test
 
-# 启动并弹出快捷浮窗
-.\.venv\Scripts\python.exe -m bluesnap
+# 编译优化后的 Release 可执行文件
+cargo build --release
 
-# 无黑框静默常驻托盘启动
-.\.venv\Scripts\pythonw.exe -m bluesnap --minimized
+# 启动 BlueSnap（附加 --minimized 可静默常驻系统托盘）
+.\target\release\bluesnap.exe
 ```
 
-也可以直接双击项目根目录的 [`start.bat`](./start.bat) 无黑框启动，并在设置页实时切换 **简体中文 / English**、深浅主题与 **开机静默自启动**。
-
-### 本地一键打包 Release
-
-```powershell
-.\.venv\Scripts\pip.exe install -e ".[dev]"
-.\scripts\build_release.ps1
-```
-
-### 运行测试
-
-```powershell
-.\.venv\Scripts\pytest.exe -v
-```
+在仓库根目录执行 `.\scripts\build_release.ps1` 即可本地一键生成便携压缩包、Inno Setup 安装包与 `SHA256SUMS.txt`。
 
 ---
 
 ## 致谢与协议参考
 
-BlueSnap 全部代码为原生 Python 从零编写，以下开源项目公开的 Windows 底层机制与蓝牙私有协议逆向文档为本项目提供了宝贵参考：
+BlueSnap v0.2+ 采用原生 Rust（`windows 0.58` + `Tauri 2`）与零构建前端编写，以下开源项目为本项目的 Windows 底层机制、蓝牙私有协议与界面设计提供了宝贵参考：
+
+- [Arke](https://github.com/Koimsurai/Arke) — 双栏工作区布局、明暗层级、主题缩略图与强调色设计灵感
 
 - [ToothTray](https://github.com/m2jean/ToothTray) & [BTAudioSysTrayTool](https://github.com/jeremyleff/BTAudioSysTrayTool) — Core Audio `KSPROPSETID_BtAudio` 快速连接机制
 - [OpenFreebuds](https://github.com/melianmiko/OpenFreebuds) — Huawei FreeBuds RFCOMM SPP 协议规范

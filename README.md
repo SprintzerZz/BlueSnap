@@ -10,8 +10,8 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D4?logo=windows" alt="Windows 10/11"/>
-  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+"/>
-  <img src="https://img.shields.io/badge/UI-PySide6%20Fluent%20DWM-41CD52" alt="PySide6"/>
+  <img src="https://img.shields.io/badge/Rust-Tauri%202-DEA584?logo=rust&logoColor=white" alt="Rust + Tauri 2"/>
+  <img src="https://img.shields.io/badge/UI-Arke--Inspired%20DWM-FB923C" alt="Arke-Inspired UI"/>
   <img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License"/>
 </p>
 
@@ -42,10 +42,10 @@ Windows' built-in Bluetooth experience suffers from several daily frustrations:
   - Priority fusion across: **Native Vendor RFCOMM Protocols** → **Passive BLE Vendor Advertisements** → **Win32 SetupAPI `DEVPKEY_Bluetooth_Battery` (~15ms)** → **WinRT BLE GATT `0x180F` (exponential backoff)**.
   - Renders a crisp high-DPI circular progress gauge + numeric percentage directly on the Windows taskbar icon, with low-battery desktop notifications and `WM_POWERBROADCAST` wake-from-sleep auto-refresh.
 - **Persistent RFCOMM Connection Pool (`RfcommPool`)**
-  - Maintains a single reusable WinRT `StreamSocket` per connected headset with a dedicated background reader task (`asyncio.Queue`), eliminating `WSAEADDRINUSE` port contention and timeout-induced socket teardown during rapid ANC toggles or periodic polling.
-- **Native Windows 11 Fluent Look & Feel**
-  - Opaque edge-to-edge frameless flyout using native Windows 11 DWM rounded corners (`DWMWA_WINDOW_CORNER_PREFERENCE`) and 1px hairline border (`DWMWA_BORDER_COLOR`) with zero frosted glass halo.
-  - Supports Dark / Light / System themes, pinned favorite devices, right-click quick connect menu, and silent zero-console Windows startup (`HKCU\...\Run`).
+  - Maintains a single reusable RFCOMM connection per connected headset (WinRT `StreamSocket` + native Winsock `AF_BTH` raw channel fallback for Bose QC Earbuds) with a dedicated background reader, eliminating `WSAEADDRINUSE` port contention during rapid ANC toggles or periodic polling.
+- **Arke-Inspired Two-Column Workspace UI & Native Win11 DWM Chrome**
+  - Borderless `660×520` flyout with native Windows 11 DWM rounded corners (`DWMWA_WINDOW_CORNER_PREFERENCE`) and 1px hairline border (`DWMWA_BORDER_COLOR`), zero white frame halo, and zero console popups (`ShellExecuteW`).
+  - Features a live top search bar (`Ctrl+F`), left navigation sidebar with active device quick-list, Drive-style connected cards with TWS battery bars & inline ANC toggles, visual Light / Dark / System theme preview cards, and 10 live accent color presets.
 
 ---
 
@@ -66,51 +66,40 @@ Windows' built-in Bluetooth experience suffers from several daily frustrations:
 
 ## Quick Start
 
-### Option A: Download Prebuilt Binary (Recommended, No Python Required)
+### Option A: Download Prebuilt Binary (Recommended, ~5 MB Native Exe)
 
 Download the latest Windows 10/11 x64 release from **[GitHub Releases](https://github.com/SprintzerZz/BlueSnap/releases/latest)**:
 
 - **Windows Installer**: `BlueSnap-v*-win64-setup.exe` — guided installer with Start Menu shortcut, optional silent Windows startup, and clean uninstaller.
-- **Portable Archive**: `BlueSnap-v*-win64-portable.zip` — unzip and double-click `BlueSnap.exe`.
+- **Portable Archive**: `BlueSnap-v*-win64-portable.zip` — unzip and double-click `BlueSnap.exe` (zero Python/Qt runtime required; uses Windows built-in WebView2).
 
 > **SmartScreen note**: Unsigned open-source builds may trigger a Windows SmartScreen prompt on first launch; click **More info → Run anyway**.
 
-### Option B: Run from Source (Windows 10 2004+ / Windows 11, Python 3.11+)
+### Option B: Build from Source (Windows 10 2004+ / Windows 11, Rust Stable)
 
 ```powershell
 git clone https://github.com/SprintzerZz/BlueSnap.git
-cd BlueSnap
+cd BlueSnap\src-tauri
 
-python -m venv .venv
-.\.venv\Scripts\pip.exe install -e .
+# Run unit tests
+cargo test
 
-# Launch and show the quick flyout
-.\.venv\Scripts\python.exe -m bluesnap
+# Build optimized release binary
+cargo build --release
 
-# Start silently in the system tray (no console window)
-.\.venv\Scripts\pythonw.exe -m bluesnap --minimized
+# Launch BlueSnap (or pass --minimized to start silently in the system tray)
+.\target\release\bluesnap.exe
 ```
 
-You can also double-click [`start.bat`](./start.bat) for zero-console launch, and toggle **Launch at startup** or switch **English / Chinese** live from the Settings tab.
-
-### Build Release Package Locally
-
-```powershell
-.\.venv\Scripts\pip.exe install -e ".[dev]"
-.\scripts\build_release.ps1
-```
-
-### Run Tests
-
-```powershell
-.\.venv\Scripts\pytest.exe -v
-```
+You can also run `.\scripts\build_release.ps1` from the repository root to package the portable ZIP, Inno Setup installer, and `SHA256SUMS.txt` locally.
 
 ---
 
 ## Acknowledgments & Protocol References
 
-BlueSnap is written from scratch in pure Python. Its Windows API architecture and vendor wire codecs were informed by open protocol documentation from the following community projects:
+BlueSnap v0.2+ is written natively in Rust (`windows 0.58` + `Tauri 2`) with a zero-bundler HTML/CSS/JS frontend. Its Windows API architecture, vendor wire codecs, and visual craft were informed by the following open-source projects:
+
+- [Arke](https://github.com/Koimsurai/Arke) — Two-column desktop workspace layout, surface hierarchy, theme preview cards, and accent palette inspiration
 
 - [ToothTray](https://github.com/m2jean/ToothTray) & [BTAudioSysTrayTool](https://github.com/jeremyleff/BTAudioSysTrayTool) — Core Audio `KSPROPSETID_BtAudio` fast connect/disconnect
 - [OpenFreebuds](https://github.com/melianmiko/OpenFreebuds) — Huawei FreeBuds RFCOMM SPP protocol specification

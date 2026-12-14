@@ -1,60 +1,81 @@
 <#
 .SYNOPSIS
-    Build BlueSnap Windows x64 release artifacts (portable .zip + Inno Setup installer + SHA256SUMS).
+    Build BlueSnap (Rust + Tauri 2) Windows x64 release artifacts:
+    portable .zip + Inno Setup installer + SHA256SUMS.txt.
 .EXAMPLE
-    .\scripts\build_release.ps1 -Version 0.1.0
+    .\scripts\build_release.ps1 -Version 0.2.0
 #>
 
 param(
-    [string]$Version = ""
+    [string]$Version = "",
+    [switch]$SkipBuild
 )
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 Set-Location $RepoRoot
 
-$Python = if (Test-Path ".venv\Scripts\python.exe") { (Resolve-Path ".venv\Scripts\python.exe").Path } else { "python" }
-
+$CargoToml = Join-Path $RepoRoot "src-tauri\Cargo.toml"
 if (-not $Version) {
-    $Version = (& $Python -c "import bluesnap; print(bluesnap.__version__)").Trim()
+    $verLine = Select-String -Path $CargoToml -Pattern '^\s*version\s*=\s*"([^"]+)"' | Select-Object -First 1
+    if (-not $verLine) {
+        throw "Could not parse version from $CargoToml"
+    }
+    $Version = $verLine.Matches[0].Groups[1].Value
 }
 $Version = $Version.TrimStart("v")
-Write-Host "==> Building BlueSnap v$Version" -ForegroundColor Cyan
+Write-Host "==> Building BlueSnap v$Version (Rust + Tauri 2)" -ForegroundColor Cyan
 
-# 1. Ensure icon exists
-if (-not (Test-Path "assets\bluesnap.ico")) {
-    Write-Host "==> Generating assets\bluesnap.ico"
-    & $Python scripts\generate_icon.py
+# 1. Build Rust release binary
+$TauriDir = Join-Path $RepoRoot "src-tauri"
+if (-not $SkipBuild) {
+    Write-Host "==> Running cargo build --release" -ForegroundColor Cyan
+    Push-Location $TauriDir
+    try {
+        cargo build --release
+        if ($LASTEXITCODE -ne 0) {
+            throw "cargo build --release failed with exit code $LASTEXITCODE"
+        }
+    } finally {
+        Pop-Location
+    }
 }
 
-# 2. Clean previous build artifacts
-Remove-Item -Recurse -Force -ErrorAction SilentlyContinue "build", "dist", "release"
-New-Item -ItemType Directory -Force "release" | Out-Null
-
-# 3. Build trimmed PyInstaller onedir bundle
-Write-Host "==> Running PyInstaller" -ForegroundColor Cyan
-& $Python -m PyInstaller packaging\bluesnap.spec --noconfirm --clean
-
-$ExePath = Join-Path $RepoRoot "dist\BlueSnap\BlueSnap.exe"
-if (-not (Test-Path $ExePath)) {
-    throw "Expected executable not found at $ExePath"
+$ReleaseBinDir = Join-Path $TauriDir "target\release"
+$BuiltExe = Join-Path $ReleaseBinDir "bluesnap.exe"
+if (-not (Test-Path $BuiltExe)) {
+    throw "Expected compiled binary not found at $BuiltExe"
 }
 
-# 4. Smoke-test frozen executable (imports WinRT + PySide6 + vendors + i18n)
-Write-Host "==> Smoke-testing frozen BlueSnap.exe" -ForegroundColor Cyan
-$proc = Start-Process -FilePath $ExePath -ArgumentList "--self-test" -NoNewWindow -PassThru -Wait
+# 2. Stage clean dist\BlueSnap\ payload
+Remove-Item -Recurse -Force -ErrorAction SilentlyContinue "dist\BlueSnap", "release"
+New-Item -ItemType Directory -Force "dist\BlueSnap", "release" | Out-Null
+
+$StagedExe = Join-Path $RepoRoot "dist\BlueSnap\BlueSnap.exe"
+Copy-Item -Path $BuiltExe -Destination $StagedExe -Force
+
+# GNU toolchain builds require WebView2Loader.dll alongside the binary;
+# MSVC builds embed WebView2Loader statically into BlueSnap.exe.
+$Wv2Dll = Join-Path $ReleaseBinDir "WebView2Loader.dll"
+if (Test-Path $Wv2Dll) {
+    Copy-Item -Path $Wv2Dll -Destination (Join-Path $RepoRoot "dist\BlueSnap\WebView2Loader.dll") -Force
+}
+
+# 3. Smoke-test staged binary (Win32 PnP battery + Classic Bluetooth enumeration)
+Write-Host "==> Smoke-testing staged BlueSnap.exe" -ForegroundColor Cyan
+$proc = Start-Process -FilePath $StagedExe -ArgumentList "--self-test" -NoNewWindow -PassThru -Wait
 if ($proc.ExitCode -ne 0) {
     throw "BlueSnap.exe --self-test failed with exit code $($proc.ExitCode)"
 }
 Write-Host "    self-test passed (exit code 0)" -ForegroundColor Green
 
-# 5. Create portable ZIP archive
+# 4. Create portable ZIP archive
 $ZipName = "BlueSnap-v$Version-win64-portable.zip"
 $ZipPath = Join-Path $RepoRoot "release\$ZipName"
 Write-Host "==> Packaging $ZipName" -ForegroundColor Cyan
 Compress-Archive -Path "dist\BlueSnap" -DestinationPath $ZipPath -CompressionLevel Optimal
 
-# 6. Build Inno Setup installer if ISCC is available
+# 5. Build Inno Setup installer if ISCC is available
 $IsccPath = $null
 $IsccCmd = Get-Command "iscc.exe" -ErrorAction SilentlyContinue
 if ($IsccCmd) {
@@ -72,7 +93,7 @@ if ($IsccPath) {
     Write-Warning "Inno Setup (ISCC.exe) not found locally; skipping Setup.exe (GitHub Actions will build it automatically)."
 }
 
-# 7. Generate SHA256SUMS.txt
+# 6. Generate SHA256SUMS.txt
 Write-Host "==> Generating SHA256SUMS.txt" -ForegroundColor Cyan
 $HashLines = Get-ChildItem "release\*" -Include "*.zip", "*.exe" | Sort-Object Name | ForEach-Object {
     $h = (Get-FileHash -Algorithm SHA256 -Path $_.FullName).Hash.ToLowerInvariant()
