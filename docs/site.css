@@ -597,13 +597,13 @@ img {
   position: relative;
   z-index: 1;
   height: 100%;
-  min-height: 296px;
+  min-height: 164px;
   border-radius: var(--radius-card);
   border: var(--border);
   background: var(--white);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   overflow: hidden;
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease;
 }
@@ -614,7 +614,7 @@ img {
 }
 
 .ticket-body {
-  padding: 24px 24px 20px;
+  padding: 22px 24px 24px;
 }
 
 .ticket-icon-row {
@@ -671,52 +671,10 @@ img {
 }
 
 .ticket-card p {
-  margin-top: 9px;
-  font-size: 15px;
-  line-height: 1.48;
+  margin-top: 8px;
+  font-size: 14.5px;
+  line-height: 1.5;
   color: var(--ink-muted);
-}
-
-/* Perforated Ticket Divider + Stub Footer */
-.ticket-divider {
-  height: 6px;
-  width: 100%;
-  background-image: radial-gradient(circle, var(--ink) 1.5px, transparent 1.7px);
-  background-size: 9px 6px;
-  background-repeat: repeat-x;
-  background-position: center;
-  background-color: var(--stub);
-  transform: translateY(1px);
-}
-
-.ticket-stub {
-  background: var(--stub);
-  padding: 12px 24px 16px;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.stub-value {
-  font-family: var(--font-hand);
-  font-weight: 700;
-  font-size: 36px;
-  line-height: 0.95;
-  color: var(--ink);
-}
-
-.stub-action {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 13.5px;
-  color: var(--ink);
-  white-space: nowrap;
-  transition: color 0.15s ease;
-}
-
-.ticket-wrap:hover .stub-action {
-  color: var(--cta-text-hover);
 }
 
 /* ---------------- Tier-2 Protocols Section ---------------- */

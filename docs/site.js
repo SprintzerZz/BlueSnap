@@ -21,52 +21,33 @@ const I18N = {
     stage_note: "Arke 风格 DWM 浮窗",
     feat_title: "核心能力，一张托盘全搞定",
     feat_sub: "告别 Windows 三层设置菜单与滞后电量，原生 Win32 + WinRT + Core Audio 协同加速。",
-    f1_title: "毫秒级秒开与双栈流式扫描",
-    f1_desc:
-      "缓存枚举已配对设备瞬间弹出，扫描页并行捕获 BLE 广播与 Classic 设备，自动去重轮换 RPA 地址并过滤无名干扰广播。",
-    f1_tag: "双栈极速 →",
-    f2_title: "音频内核流一键秒连切换",
-    f2_desc:
-      "直连驱动发送 KSPROPSETID_BtAudio 指令重连或断开耳机，连接成功后自动通过 IPolicyConfig 切为默认播放设备。",
-    f2_tag: "自动切输出 →",
-    f3_title: "四层融合电量 + 托盘圆环数字",
-    f3_desc:
-      "融合厂商 SPP、被动 BLE 广播、Win32 PnP 与 GATT 指数退避，实时绘制 64×64 高分任务栏圆环数字电量图标。",
-    f3_tag: "精确到分耳 →",
-    f4_title: "原生 2.4G 无线键鼠电量监控",
-    f4_desc:
-      "免装 G HUB / Options+，原生 Win32 hid.dll 直读罗技 Lightspeed / Unifying / Bolt 全系鼠标键盘，附带 30 分钟休眠缓存。",
-    f4_tag: "免驱直读 →",
-    f5_title: "常驻复用 RFCOMM 长连接池",
-    f5_desc:
-      "每台耳机复用单条长连接与独立后台读线程，并支持 Winsock AF_BTH 裸通道，彻底解决连点降噪时的端口占用报错。",
-    f5_tag: "稳如原生 →",
-    f6_title: "Arke 双栏工作区与 10 色主题",
-    f6_desc:
-      "无白边原生 Win11 DWM 圆角浮窗，支持顶部 Ctrl+F 搜索、浅色/深色/跟随系统缩略图切换、10 种强调色与中英双语。",
-    f6_tag: "零黑框闪屏 →",
+    f1_title: "毫秒级秒开与双栈扫描",
+    f1_desc: "已配对秒开，BLE + Classic 并行去重扫描。",
+    f2_title: "音频内核流一键秒连",
+    f2_desc: "直连驱动重连耳机，并自动切为默认输出。",
+    f3_title: "四层电量与托盘圆环",
+    f3_desc: "分耳 + 盒电量融合，任务栏实时圆环数字。",
+    f4_title: "原生 2.4G 鼠键监控",
+    f4_desc: "免装 G HUB 直读罗技 HID++，支持休眠缓存。",
+    f5_title: "常驻 RFCOMM 连接池",
+    f5_desc: "单连接复用，连续切换降噪零端口冲突。",
+    f6_title: "Arke 双栏与 10 色主题",
+    f6_desc: "Win11 无白边 DWM 浮窗，支持搜索与双语。",
     feat_cta: "立即免费下载 BlueSnap",
     proto_title: "主流耳机与 2.4G 外设，<br />原生协议全支持",
     proto_sub: "不装臃肿的厂商大套件，一套 2.1 MB 原生 Rust 协议栈统一接管电量与降噪。",
     p1_title: "华为 / 荣耀 FreeBuds",
-    p1_desc:
-      "覆盖 FreeBuds 3/4/5/6、Pro 系列、4i/5i/6i、SE、FreeClip。自动区分半入耳与入耳型号，一键切换均衡降噪、轻度降噪、通透与关闭。",
+    p1_desc: "左/右耳/盒电量，自动适配降噪、通透与关闭。",
     p2_title: "Bose QC / NC / Ultra",
-    p2_desc:
-      "覆盖 QC35/45/Ultra、NC700、QC Earbuds 与 SoundLink。含 Winsock AF_BTH 裸通道适配，兼容 Legacy ANR 与 CNC 降噪/通透切换。",
+    p2_desc: "含 Winsock ch8 通道，支持电量与降噪 / 通透。",
     p3_title: "索尼 WH / WF-1000X",
-    p3_desc:
-      "覆盖 WH/WF-1000XM3/4/5、LinkBuds、WH-CH 与 ULT WEAR。支持头戴单电与真无线分耳+充电盒电量及降噪/环境声切换。",
+    p3_desc: "MDR v1/v2 电量读取与降噪 / 环境声切换。",
     p4_title: "Apple AirPods & Beats",
-    p4_desc:
-      "后台被动监听 0x004C Continuity 广播，零额外连接即可识别 AirPods 1/2/3/4/Pro/Max 及 20+ 款 Beats 型号与分耳/盒电量。",
+    p4_desc: "免连接被动解析 AirPods 与 Beats 分耳/盒电量。",
     p5_title: "罗技 2.4G 鼠键全系",
-    p5_desc:
-      "Lightspeed / Unifying / Logi Bolt 接收器免驱直读（G304 / GPW / G502 / MX Master / MX Mechanical 等），支持充电状态与休眠缓存。",
-    p5_tag: "免装 G HUB",
+    p5_desc: "Lightspeed / Unifying / Bolt 免驱实时电量。",
     p6_title: "三星 · Soundcore · 小米",
-    p6_desc:
-      "支持 Galaxy Buds SPP 降噪/电量、Anker Soundcore、Google Fast Pair (0xFE2C)、小米广播 (0x038F) 与通用 PnP / GATT / USB HID 兜底。",
+    p6_desc: "Galaxy Buds / Fast Pair 及通用 PnP / GATT 兜底。",
     dl_title: "完全免费开源，开箱即用",
     dl_hand: "⚡ Rust + Tauri 2 原生编译 · 告别 27 MB 臃肿运行时 ⚡",
     plan_port_kicker: "Portable ZIP",
@@ -125,53 +106,34 @@ const I18N = {
     feat_title: "Everything Windows Bluetooth forgot.",
     feat_sub:
       "Skip three-level Settings menus and stale battery percentages with native Win32, WinRT, and Core Audio APIs.",
-    f1_title: "Sub-100ms Open & Dual-Stack Scan",
-    f1_desc:
-      "Cached paired enumeration pops open instantly while parallel BLE + Classic scanning streams nearby devices with RPA deduplication and unnamed beacon filtering.",
-    f1_tag: "Dual-Stack →",
-    f2_title: "One-Click Core Audio KS Connect",
-    f2_desc:
-      "Sends KSPROPSETID_BtAudio directly to the Bluetooth audio driver to reconnect or disconnect in one click, then switches Windows default playback via IPolicyConfig.",
-    f2_tag: "Auto Switch →",
-    f3_title: "4-Layer Battery + Taskbar Ring Gauge",
-    f3_desc:
-      "Fuses vendor SPP, passive BLE ads, Win32 PnP, and GATT with exponential backoff—rendering a crisp 64×64 circular numeric battery gauge on your taskbar.",
-    f3_tag: "L / R / Case →",
-    f4_title: "Native 2.4GHz USB HID Battery Monitor",
-    f4_desc:
-      "No G HUB or Options+ required. Reads Logitech Lightspeed / Unifying / Bolt mice & keyboards via Win32 hid.dll with a 30-minute idle-sleep battery cache.",
-    f4_tag: "Zero Driver →",
-    f5_title: "Persistent RFCOMM Socket Pool",
-    f5_desc:
-      "Keeps one reusable RFCOMM connection per headset with a dedicated reader thread plus Winsock AF_BTH raw channels, eliminating WSAEADDRINUSE contention.",
-    f5_tag: "Rock Solid →",
-    f6_title: "Arke Two-Column UI & 10 Accent Colors",
-    f6_desc:
-      "Borderless Win11 DWM rounded flyout with live Ctrl+F search, visual Light/Dark/System preview cards, 10 accent colors, and live EN/ZH switching.",
-    f6_tag: "Zero Flash →",
+    f1_title: "Sub-100ms Open & Scan",
+    f1_desc: "Instant paired open & parallel BLE/Classic scan.",
+    f2_title: "One-Click KS Audio Connect",
+    f2_desc: "Reconnect headphones & auto-switch default output.",
+    f3_title: "4-Layer Battery & Tray Ring",
+    f3_desc: "L/R/Case battery fusion with taskbar ring gauge.",
+    f4_title: "Native 2.4GHz HID Monitor",
+    f4_desc: "Driverless Logitech HID++ battery & sleep cache.",
+    f5_title: "Persistent RFCOMM Pool",
+    f5_desc: "Reusable socket pool for zero-lag ANC switching.",
+    f6_title: "Arke UI & 10 Accent Colors",
+    f6_desc: "Borderless Win11 DWM flyout with search & i18n.",
     feat_cta: "Download BlueSnap Free",
     proto_title: "Native protocols for your gear, zero bloat.",
     proto_sub:
       "Replace multiple heavy vendor suites with one 2.1 MB Rust binary covering headphones, earbuds, and 2.4GHz peripherals.",
     p1_title: "Huawei / Honor FreeBuds",
-    p1_desc:
-      "Supports FreeBuds 3/4/5/6, Pro series, 4i/5i/6i, SE, and FreeClip. Auto-adapts open-fit vs. in-ear ANC modes with Left, Right, and Case readouts.",
+    p1_desc: "L/R/Case battery & auto-adapted ANC modes.",
     p2_title: "Bose QC / NC / Ultra",
-    p2_desc:
-      "Supports QC35/45/Ultra, NC700, QC Earbuds, and SoundLink with Winsock AF_BTH ch8/2 transport plus Legacy ANR & modern CNC ANC/Aware switching.",
+    p2_desc: "Battery & ANC/Aware over BMAP + Winsock ch8.",
     p3_title: "Sony WH / WF-1000X",
-    p3_desc:
-      "Supports WH/WF-1000XM3/4/5, LinkBuds, WH-CH, and ULT WEAR with MDR v1/v2 single or TWS battery levels and ANC / Ambient / Off toggles.",
+    p3_desc: "MDR v1/v2 battery & ANC / Ambient toggles.",
     p4_title: "Apple AirPods & Beats",
-    p4_desc:
-      "Passively decodes 0x004C Continuity BLE advertisements with zero extra connections for AirPods 1–4 / Pro / Max and 20+ Beats models.",
-    p5_title: "Logitech 2.4GHz Mice & Keyboards",
-    p5_desc:
-      "Driverless HID++ 2.0 support across Lightspeed, Unifying, and Logi Bolt receivers (G304, GPW, G502, MX Master, MX Mechanical) with sleep cache.",
-    p5_tag: "No G HUB",
+    p4_desc: "Zero-connection BLE Continuity battery readouts.",
+    p5_title: "Logitech 2.4GHz Peripherals",
+    p5_desc: "Driverless Lightspeed, Unifying & Bolt battery.",
     p6_title: "Samsung · Soundcore · Xiaomi",
-    p6_desc:
-      "Includes Galaxy Buds SPP ANC/battery, Anker Soundcore, Google Fast Pair (0xFE2C), Xiaomi (0x038F), and universal PnP / GATT / USB HID fallbacks.",
+    p6_desc: "Galaxy Buds, Fast Pair & universal PnP/GATT.",
     dl_title: "Free, open-source, ready in seconds.",
     dl_hand: "⚡ Native Rust + Tauri 2 build · 12× smaller than Python ⚡",
     plan_port_kicker: "Portable ZIP",
