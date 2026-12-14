@@ -548,6 +548,9 @@ impl BlueSnapService {
             if let Some(v) = patch.get("theme_mode").and_then(|v| v.as_str()) {
                 cfg.theme_mode = v.to_string();
             }
+            if let Some(v) = patch.get("accent_color").and_then(|v| v.as_str()) {
+                cfg.accent_color = v.to_string();
+            }
             if let Some(v) = patch.get("language").and_then(|v| v.as_str()) {
                 cfg.language = v.to_string();
             }

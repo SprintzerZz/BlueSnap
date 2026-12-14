@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="dark" data-accent="orange">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,144 +7,242 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div id="flyout-root" class="flyout-root">
-    <!-- Top Header -->
-    <header class="header">
-      <div class="header-left">
+  <div id="app-shell" class="app-shell">
+    <!-- Arke Top Titlebar -->
+    <header class="titlebar" data-tauri-drag-region>
+      <div class="titlebar-left" data-tauri-drag-region>
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 18 18"><path d="M5.5 6.2l7 5.6L9 14.8V3.2l3.5 3-7 5.6"/></svg>
         </span>
-        <span class="app-title">BlueSnap</span>
-        <span id="header-led" class="led-dot"></span>
-        <span id="conn-meta" class="mono-meta"></span>
+        <span class="app-title" data-tauri-drag-region>BlueSnap</span>
+        <div class="titlebar-tools">
+          <button id="btn-refresh" class="icon-btn" type="button" aria-label="Refresh"></button>
+          <button id="btn-pin" class="icon-btn" type="button" aria-label="Pin"></button>
+        </div>
       </div>
-      <div class="header-actions">
-        <button id="btn-refresh" class="icon-btn" type="button" aria-label="Refresh"></button>
-        <button id="btn-pin" class="icon-btn" type="button" aria-label="Pin"></button>
-        <button id="btn-settings" class="icon-btn" type="button" aria-label="Settings"></button>
+
+      <!-- Arke Centered Search Box -->
+      <div class="titlebar-search">
+        <span class="search-icon" id="icon-search"></span>
+        <input id="search-input" class="search-input" type="text" autocomplete="off" spellcheck="false" />
+        <button id="btn-search-clear" class="search-clear hidden" type="button" aria-label="Clear">×</button>
+      </div>
+
+      <div class="titlebar-right">
         <button id="sw-radio" class="toggle-switch" type="button" role="switch" aria-checked="true">
           <span class="toggle-knob"></span>
         </button>
+        <button id="btn-close" class="icon-btn close-btn" type="button" aria-label="Hide"></button>
       </div>
     </header>
 
-    <!-- Segmented Navigation Bar -->
-    <nav class="segmented-bar">
-      <button id="tab-paired" class="tab-btn active" type="button"></button>
-      <button id="tab-nearby" class="tab-btn" type="button"></button>
-    </nav>
+    <!-- Arke Two-Column Body: Left Sidebar + Right Elevated Rounded Canvas -->
+    <div class="workspace">
+      <aside class="sidebar">
+        <nav class="nav-group">
+          <button id="nav-home" class="nav-item active" type="button">
+            <span class="nav-icon" id="icon-nav-home"></span>
+            <span id="lbl-nav-home" class="nav-label"></span>
+            <span id="badge-paired" class="nav-badge">0</span>
+          </button>
+          <button id="nav-nearby" class="nav-item" type="button">
+            <span class="nav-icon" id="icon-nav-nearby"></span>
+            <span id="lbl-nav-nearby" class="nav-label"></span>
+            <span id="scan-pulse" class="scan-dot hidden"></span>
+          </button>
+        </nav>
 
-    <!-- Inline Status Banner -->
-    <div id="status-banner" class="status-banner hidden"></div>
+        <div class="sidebar-rule"></div>
 
-    <!-- Pages -->
-    <main class="pages">
-      <!-- Page 0: Paired Devices -->
-      <section id="page-paired" class="page active">
-        <div id="paired-list" class="scroll-list"></div>
-      </section>
-
-      <!-- Page 1: Nearby Scan -->
-      <section id="page-nearby" class="page">
-        <div class="scan-controls">
-          <button id="btn-scan-toggle" class="pill-btn primary" type="button"></button>
-          <button id="btn-hide-unnamed" class="chip-btn" type="button"></button>
-          <span id="scan-count" class="mono-meta scan-count"></span>
+        <div class="sidebar-section">
+          <div id="lbl-side-active" class="sidebar-heading"></div>
+          <div id="sidebar-active-list" class="sidebar-active-list"></div>
         </div>
-        <div id="scan-list" class="scroll-list"></div>
-      </section>
 
-      <!-- Page 2: Settings (Arke grouped cards with internal hairlines) -->
-      <section id="page-settings" class="page">
-        <div class="scroll-list settings-list">
-          <div class="settings-group">
-            <div id="set-grp-general" class="settings-group-heading"></div>
-            <div class="arke-card">
-              <div class="setting-row">
-                <div class="setting-text">
-                  <div id="set-autostart-title" class="setting-title"></div>
-                  <div id="set-autostart-desc" class="setting-desc"></div>
+        <div class="sidebar-footer">
+          <div class="sidebar-rule"></div>
+          <button id="nav-settings" class="nav-item" type="button">
+            <span class="nav-icon" id="icon-nav-settings"></span>
+            <span id="lbl-nav-settings" class="nav-label"></span>
+          </button>
+          <button id="btn-sys-settings" class="nav-item" type="button">
+            <span class="nav-icon" id="icon-nav-win"></span>
+            <span id="lbl-nav-win" class="nav-label"></span>
+          </button>
+          <div class="sidebar-radio-pill">
+            <span id="footer-led" class="led-dot"></span>
+            <span id="footer-status" class="mono-meta"></span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Elevated Rounded Surface Canvas -->
+      <main class="canvas">
+        <!-- Canvas Context / Breadcrumb Strip (like Arke's `↑ > 主页`) -->
+        <div class="canvas-bar">
+          <div class="breadcrumb">
+            <span class="crumb-sep">›</span>
+            <span id="canvas-title" class="crumb-current"></span>
+          </div>
+          <div id="canvas-actions" class="canvas-actions"></div>
+        </div>
+
+        <!-- Inline Status InfoBar -->
+        <div id="status-banner" class="status-banner hidden"></div>
+
+        <!-- Page 0: Home / Paired Devices (Arke Drive Cards + Unified List) -->
+        <section id="page-paired" class="page active">
+          <div id="paired-scroll" class="canvas-scroll"></div>
+        </section>
+
+        <!-- Page 1: Nearby Scan -->
+        <section id="page-nearby" class="page">
+          <div id="scan-scroll" class="canvas-scroll"></div>
+        </section>
+
+        <!-- Page 2: Settings (Arke Theme Preview Cards + 10 Accent Swatches + Grouped Rows) -->
+        <section id="page-settings" class="page">
+          <div class="canvas-scroll settings-scroll">
+            <!-- Group 1: Theme & Color -->
+            <div class="settings-section">
+              <div id="set-grp-appearance" class="section-heading"></div>
+              <div class="arke-card">
+                <!-- Visual Theme Preview Cards -->
+                <div class="setting-block">
+                  <div class="setting-row-head">
+                    <span class="row-icon" id="icon-set-theme"></span>
+                    <div class="setting-text">
+                      <div id="set-theme-title" class="setting-title"></div>
+                      <div id="set-theme-desc" class="setting-desc"></div>
+                    </div>
+                  </div>
+                  <div id="theme-cards" class="theme-cards">
+                    <button class="theme-card" data-val="light" type="button">
+                      <div class="theme-thumb thumb-light">
+                        <div class="th-side"><span></span><span></span><span></span></div>
+                        <div class="th-main">
+                          <div class="th-line w70"></div>
+                          <div class="th-line w50"></div>
+                          <div class="th-pill"></div>
+                        </div>
+                      </div>
+                      <div id="lbl-theme-light" class="theme-card-label"></div>
+                    </button>
+                    <button class="theme-card" data-val="dark" type="button">
+                      <div class="theme-thumb thumb-dark">
+                        <div class="th-side"><span></span><span></span><span></span></div>
+                        <div class="th-main">
+                          <div class="th-line w70"></div>
+                          <div class="th-line w50"></div>
+                          <div class="th-pill"></div>
+                        </div>
+                      </div>
+                      <div id="lbl-theme-dark" class="theme-card-label"></div>
+                    </button>
+                    <button class="theme-card" data-val="system" type="button">
+                      <div class="theme-thumb thumb-system">
+                        <div class="th-half th-half-l">
+                          <div class="th-side"><span></span><span></span><span></span></div>
+                          <div class="th-main"><div class="th-line w70"></div><div class="th-line w50"></div></div>
+                        </div>
+                        <div class="th-half th-half-r">
+                          <div class="th-main"><div class="th-line w70"></div><div class="th-pill"></div></div>
+                        </div>
+                      </div>
+                      <div id="lbl-theme-system" class="theme-card-label"></div>
+                    </button>
+                  </div>
                 </div>
-                <button id="sw-autostart" class="toggle-switch" type="button" role="switch">
-                  <span class="toggle-knob"></span>
-                </button>
+
+                <!-- 10-Swatch Accent Color Picker -->
+                <div class="setting-block accent-block">
+                  <div class="setting-row-head">
+                    <span class="row-icon" id="icon-set-accent"></span>
+                    <div class="setting-text">
+                      <div id="set-accent-title" class="setting-title"></div>
+                      <div id="set-accent-desc" class="setting-desc"></div>
+                    </div>
+                    <span id="accent-name-label" class="accent-name-label"></span>
+                  </div>
+                  <div id="accent-swatches" class="accent-swatches"></div>
+                </div>
               </div>
-              <div class="setting-row">
-                <div class="setting-text">
-                  <div id="set-lang-title" class="setting-title"></div>
-                  <div id="set-lang-desc" class="setting-desc"></div>
+            </div>
+
+            <!-- Group 2: General & Language -->
+            <div class="settings-section">
+              <div id="set-grp-general" class="section-heading"></div>
+              <div class="arke-card">
+                <div class="setting-row">
+                  <span class="row-icon" id="icon-set-lang"></span>
+                  <div class="setting-text">
+                    <div id="set-lang-title" class="setting-title"></div>
+                    <div id="set-lang-desc" class="setting-desc"></div>
+                  </div>
+                  <div id="seg-lang" class="compact-seg">
+                    <button data-val="system" class="seg-opt" type="button"></button>
+                    <button data-val="zh" class="seg-opt" type="button"></button>
+                    <button data-val="en" class="seg-opt" type="button"></button>
+                  </div>
                 </div>
-                <div id="seg-lang" class="compact-seg">
-                  <button data-val="system" class="seg-opt" type="button"></button>
-                  <button data-val="zh" class="seg-opt" type="button"></button>
-                  <button data-val="en" class="seg-opt" type="button"></button>
+                <div class="setting-row">
+                  <span class="row-icon" id="icon-set-startup"></span>
+                  <div class="setting-text">
+                    <div id="set-autostart-title" class="setting-title"></div>
+                    <div id="set-autostart-desc" class="setting-desc"></div>
+                  </div>
+                  <button id="sw-autostart" class="toggle-switch" type="button" role="switch">
+                    <span class="toggle-knob"></span>
+                  </button>
                 </div>
               </div>
-              <div class="setting-row">
-                <div class="setting-text">
-                  <div id="set-theme-title" class="setting-title"></div>
-                  <div id="set-theme-desc" class="setting-desc"></div>
+            </div>
+
+            <!-- Group 3: Audio & Battery -->
+            <div class="settings-section">
+              <div id="set-grp-audio" class="section-heading"></div>
+              <div class="arke-card">
+                <div class="setting-row">
+                  <span class="row-icon" id="icon-set-audio"></span>
+                  <div class="setting-text">
+                    <div id="set-audio-title" class="setting-title"></div>
+                    <div id="set-audio-desc" class="setting-desc"></div>
+                  </div>
+                  <button id="sw-auto-audio" class="toggle-switch" type="button" role="switch">
+                    <span class="toggle-knob"></span>
+                  </button>
                 </div>
-                <div id="seg-theme" class="compact-seg">
-                  <button data-val="system" class="seg-opt" type="button"></button>
-                  <button data-val="dark" class="seg-opt" type="button"></button>
-                  <button data-val="light" class="seg-opt" type="button"></button>
+                <div class="setting-row">
+                  <span class="row-icon" id="icon-set-lowbat"></span>
+                  <div class="setting-text">
+                    <div id="set-lowbat-title" class="setting-title"></div>
+                    <div id="set-lowbat-desc" class="setting-desc"></div>
+                  </div>
+                  <button id="sw-low-bat" class="toggle-switch" type="button" role="switch">
+                    <span class="toggle-knob"></span>
+                  </button>
+                </div>
+                <div class="setting-row">
+                  <span class="row-icon" id="icon-set-thresh"></span>
+                  <div class="setting-text">
+                    <div id="set-threshold-title" class="setting-title"></div>
+                    <div id="set-threshold-desc" class="setting-desc"></div>
+                  </div>
+                  <div class="stepper-box">
+                    <button id="btn-thresh-dec" class="stepper-btn" type="button">−</button>
+                    <span id="val-thresh" class="stepper-value">20%</span>
+                    <button id="btn-thresh-inc" class="stepper-btn" type="button">+</button>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-
-          <div class="settings-group">
-            <div id="set-grp-audio" class="settings-group-heading"></div>
-            <div class="arke-card">
-              <div class="setting-row">
-                <div class="setting-text">
-                  <div id="set-audio-title" class="setting-title"></div>
-                  <div id="set-audio-desc" class="setting-desc"></div>
-                </div>
-                <button id="sw-auto-audio" class="toggle-switch" type="button" role="switch">
-                  <span class="toggle-knob"></span>
-                </button>
-              </div>
-              <div class="setting-row">
-                <div class="setting-text">
-                  <div id="set-lowbat-title" class="setting-title"></div>
-                  <div id="set-lowbat-desc" class="setting-desc"></div>
-                </div>
-                <button id="sw-low-bat" class="toggle-switch" type="button" role="switch">
-                  <span class="toggle-knob"></span>
-                </button>
-              </div>
-              <div class="setting-row">
-                <div class="setting-text">
-                  <div id="set-threshold-title" class="setting-title"></div>
-                  <div id="set-threshold-desc" class="setting-desc"></div>
-                </div>
-                <div class="stepper-box">
-                  <button id="btn-thresh-dec" class="stepper-btn" type="button">−</button>
-                  <span id="val-thresh" class="stepper-value">20%</span>
-                  <button id="btn-thresh-inc" class="stepper-btn" type="button">+</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <button id="btn-back" class="pill-btn secondary back-btn" type="button"></button>
-      </section>
-    </main>
-
-    <!-- Footer -->
-    <div class="footer-divider"></div>
-    <footer class="footer">
-      <div class="footer-left">
-        <span id="footer-led" class="led-dot"></span>
-        <span id="footer-status" class="mono-meta"></span>
-      </div>
-      <button id="btn-sys-settings" class="footer-link" type="button"></button>
-    </footer>
+        </section>
+      </main>
+    </div>
   </div>
 
-  <!-- Floating Context Menu -->
+  <!-- Arke Floating Context Menu -->
   <div id="context-menu" class="context-menu hidden"></div>
 
   <script src="i18n.js"></script>

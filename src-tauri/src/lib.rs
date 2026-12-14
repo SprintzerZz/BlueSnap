@@ -34,8 +34,8 @@ pub fn show_flyout(app: &AppHandle<Wry>, open_scan: bool) {
         return;
     };
     let scale = win.scale_factor().unwrap_or(1.0);
-    let phys_w = (416.0 * scale).round() as i32;
-    let phys_h = (544.0 * scale).round() as i32;
+    let phys_w = (660.0 * scale).round() as i32;
+    let phys_h = (520.0 * scale).round() as i32;
     let margin = (12.0 * scale).round() as i32;
     let (x, y) = compute_flyout_position(phys_w, phys_h, margin);
     let _ = win.set_position(PhysicalPosition::new(x, y));

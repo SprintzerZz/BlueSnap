@@ -42,6 +42,9 @@ fn default_scan_duration() -> u64 {
 fn default_system() -> String {
     "system".to_string()
 }
+fn default_accent() -> String {
+    "orange".to_string()
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BlueSnapConfig {
@@ -67,6 +70,8 @@ pub struct BlueSnapConfig {
     pub auto_switch_audio_output: bool,
     #[serde(default = "default_system")]
     pub theme_mode: String, // "system" | "dark" | "light"
+    #[serde(default = "default_accent")]
+    pub accent_color: String, // "orange" | "blue" | "indigo" | "purple" | "pink" | "red" | "amber" | "green" | "teal" | "graphite"
     #[serde(default = "default_system")]
     pub language: String, // "system" | "zh" | "en"
 }
@@ -85,6 +90,7 @@ impl Default for BlueSnapConfig {
             pin_flyout_window: false,
             auto_switch_audio_output: true,
             theme_mode: "system".to_string(),
+            accent_color: "orange".to_string(),
             language: "system".to_string(),
         }
     }
@@ -117,6 +123,12 @@ impl BlueSnapConfig {
         self.tray_device_address = normalize_mac(&self.tray_device_address);
         if !matches!(self.theme_mode.as_str(), "system" | "dark" | "light") {
             self.theme_mode = "system".to_string();
+        }
+        if !matches!(
+            self.accent_color.as_str(),
+            "orange" | "blue" | "indigo" | "purple" | "pink" | "red" | "amber" | "green" | "teal" | "graphite"
+        ) {
+            self.accent_color = "orange".to_string();
         }
         if !matches!(self.language.as_str(), "system" | "zh" | "en") {
             self.language = "system".to_string();

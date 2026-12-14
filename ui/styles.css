@@ -1,25 +1,20 @@
-/* BlueSnap — Arke-inspired Design System (Koimsurai/Arke exact palette, elevation & spacing tokens) */
+/* BlueSnap — Koimsurai/Arke Full Layout & Design System (Two-column Shell, Drive Cards, Unified List, Visual Settings) */
 
 :root[data-theme="dark"] {
-  --ground: #101012;
-  --surface: #18191B;
+  --ground-base: #101012;
+  --surface-base: #18191B;
   --overlay: #222326;
   --ink: #CDD0D5;
-  --ink-strong: #E4E6EA;
+  --ink-strong: #EAECEF;
   --text-muted: rgba(205, 208, 213, 0.77);
-  --text-subtle: rgba(205, 208, 213, 0.58);
+  --text-subtle: rgba(205, 208, 213, 0.56);
   --text-disabled: rgba(205, 208, 213, 0.34);
 
   --line: rgba(205, 208, 213, 0.08);
   --line-strong: rgba(205, 208, 213, 0.16);
   --wash: rgba(205, 208, 213, 0.045);
-  --wash-strong: rgba(205, 208, 213, 0.08);
-
-  --signal: #FB923C;
-  --signal-hover: #FDBA74;
-  --on-signal: #1A0F0A;
-  --signal-wash: rgba(251, 146, 60, 0.10);
-  --signal-border: rgba(251, 146, 60, 0.28);
+  --wash-strong: rgba(205, 208, 213, 0.085);
+  --card-inner-bg: rgba(255, 255, 255, 0.028);
 
   --synced: #6CCB5F;
   --warning: #F2C661;
@@ -27,33 +22,30 @@
   --danger-surface: #331E20;
   --danger-border: rgba(240, 122, 140, 0.32);
 
-  --segment-track: rgba(205, 208, 213, 0.055);
-  --segment-thumb: #222326;
-  --elev-thumb: 0 1px 2px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --elev-menu: 0 10px 28px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.28);
-  --track-bg: rgba(205, 208, 213, 0.11);
+  --segment-track: rgba(0, 0, 0, 0.28);
+  --segment-thumb: #27282D;
+  --elev-thumb: 0 1px 2px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --elev-menu: 0 12px 32px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --track-bg: rgba(205, 208, 213, 0.12);
+  --tint-mix-ground: 5%;
+  --tint-mix-surface: 2.5%;
 }
 
 :root[data-theme="light"] {
-  --ground: #F3F3F3;
-  --surface: #FBFBFB;
+  --ground-base: #F3F3F3;
+  --surface-base: #FBFBFB;
   --overlay: #FFFFFF;
   --ink: #1B1B1B;
   --ink-strong: #111111;
   --text-muted: rgba(27, 27, 27, 0.78);
-  --text-subtle: rgba(27, 27, 27, 0.63);
+  --text-subtle: rgba(27, 27, 27, 0.60);
   --text-disabled: rgba(27, 27, 27, 0.36);
 
-  --line: rgba(27, 27, 27, 0.10);
-  --line-strong: rgba(27, 27, 27, 0.22);
-  --wash: rgba(27, 27, 27, 0.045);
+  --line: rgba(27, 27, 27, 0.09);
+  --line-strong: rgba(27, 27, 27, 0.19);
+  --wash: rgba(27, 27, 27, 0.042);
   --wash-strong: rgba(27, 27, 27, 0.08);
-
-  --signal: #C2410C;
-  --signal-hover: #9A3412;
-  --on-signal: #FFFFFF;
-  --signal-wash: rgba(194, 65, 12, 0.10);
-  --signal-border: rgba(194, 65, 12, 0.30);
+  --card-inner-bg: rgba(27, 27, 27, 0.025);
 
   --synced: #107C10;
   --warning: #875000;
@@ -64,8 +56,46 @@
   --segment-track: rgba(27, 27, 27, 0.055);
   --segment-thumb: #FFFFFF;
   --elev-thumb: 0 1px 2px rgba(0, 0, 0, 0.10), 0 0 0 1px rgba(27, 27, 27, 0.06);
-  --elev-menu: 0 10px 28px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
-  --track-bg: rgba(27, 27, 27, 0.10);
+  --elev-menu: 0 12px 30px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
+  --track-bg: rgba(27, 27, 27, 0.11);
+  --tint-mix-ground: 3.5%;
+  --tint-mix-surface: 1.2%;
+}
+
+/* Arke 10 Accent Presets (tuned per Dark/Light contrast) */
+:root[data-theme="dark"][data-accent="orange"]   { --signal: #FB923C; --on-signal: #1A0F0A; --signal-wash: rgba(251, 146, 60, 0.12); --signal-border: rgba(251, 146, 60, 0.32); }
+:root[data-theme="light"][data-accent="orange"]  { --signal: #C2410C; --on-signal: #FFFFFF; --signal-wash: rgba(194, 65, 12, 0.10); --signal-border: rgba(194, 65, 12, 0.30); }
+
+:root[data-theme="dark"][data-accent="blue"]     { --signal: #4DA3FF; --on-signal: #081524; --signal-wash: rgba(77, 163, 255, 0.13); --signal-border: rgba(77, 163, 255, 0.34); }
+:root[data-theme="light"][data-accent="blue"]    { --signal: #0078D4; --on-signal: #FFFFFF; --signal-wash: rgba(0, 120, 212, 0.10); --signal-border: rgba(0, 120, 212, 0.30); }
+
+:root[data-theme="dark"][data-accent="indigo"]   { --signal: #818CF8; --on-signal: #0F1026; --signal-wash: rgba(129, 140, 248, 0.14); --signal-border: rgba(129, 140, 248, 0.34); }
+:root[data-theme="light"][data-accent="indigo"]  { --signal: #5B5FC7; --on-signal: #FFFFFF; --signal-wash: rgba(91, 95, 199, 0.11); --signal-border: rgba(91, 95, 199, 0.32); }
+
+:root[data-theme="dark"][data-accent="purple"]   { --signal: #B57BFF; --on-signal: #170C26; --signal-wash: rgba(181, 123, 255, 0.14); --signal-border: rgba(181, 123, 255, 0.35); }
+:root[data-theme="light"][data-accent="purple"]  { --signal: #8E4EC6; --on-signal: #FFFFFF; --signal-wash: rgba(142, 78, 198, 0.11); --signal-border: rgba(142, 78, 198, 0.32); }
+
+:root[data-theme="dark"][data-accent="pink"]     { --signal: #F472B6; --on-signal: #240B18; --signal-wash: rgba(244, 114, 182, 0.13); --signal-border: rgba(244, 114, 182, 0.33); }
+:root[data-theme="light"][data-accent="pink"]    { --signal: #D6338A; --on-signal: #FFFFFF; --signal-wash: rgba(214, 51, 138, 0.10); --signal-border: rgba(214, 51, 138, 0.30); }
+
+:root[data-theme="dark"][data-accent="red"]      { --signal: #F87171; --on-signal: #240C0C; --signal-wash: rgba(248, 113, 113, 0.13); --signal-border: rgba(248, 113, 113, 0.33); }
+:root[data-theme="light"][data-accent="red"]     { --signal: #D13438; --on-signal: #FFFFFF; --signal-wash: rgba(209, 52, 56, 0.10); --signal-border: rgba(209, 52, 56, 0.30); }
+
+:root[data-theme="dark"][data-accent="amber"]    { --signal: #FBBF24; --on-signal: #1F1604; --signal-wash: rgba(251, 191, 36, 0.12); --signal-border: rgba(251, 191, 36, 0.32); }
+:root[data-theme="light"][data-accent="amber"]   { --signal: #C27C0E; --on-signal: #FFFFFF; --signal-wash: rgba(194, 124, 14, 0.11); --signal-border: rgba(194, 124, 14, 0.32); }
+
+:root[data-theme="dark"][data-accent="green"]    { --signal: #4ADE80; --on-signal: #071F10; --signal-wash: rgba(74, 222, 128, 0.12); --signal-border: rgba(74, 222, 128, 0.30); }
+:root[data-theme="light"][data-accent="green"]   { --signal: #2E8B3A; --on-signal: #FFFFFF; --signal-wash: rgba(46, 139, 58, 0.10); --signal-border: rgba(46, 139, 58, 0.30); }
+
+:root[data-theme="dark"][data-accent="teal"]     { --signal: #2DD4BF; --on-signal: #061E1C; --signal-wash: rgba(45, 212, 191, 0.12); --signal-border: rgba(45, 212, 191, 0.30); }
+:root[data-theme="light"][data-accent="teal"]    { --signal: #0E8A8A; --on-signal: #FFFFFF; --signal-wash: rgba(14, 138, 138, 0.10); --signal-border: rgba(14, 138, 138, 0.30); }
+
+:root[data-theme="dark"][data-accent="graphite"] { --signal: #94A3B8; --on-signal: #11151B; --signal-wash: rgba(148, 163, 184, 0.13); --signal-border: rgba(148, 163, 184, 0.32); }
+:root[data-theme="light"][data-accent="graphite"]{ --signal: #526066; --on-signal: #FFFFFF; --signal-wash: rgba(82, 96, 102, 0.10); --signal-border: rgba(82, 96, 102, 0.28); }
+
+:root {
+  --ground: color-mix(in srgb, var(--ground-base), var(--signal) var(--tint-mix-ground));
+  --surface: color-mix(in srgb, var(--surface-base), var(--signal) var(--tint-mix-surface));
 }
 
 * {
@@ -89,32 +119,32 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Outer Ground Shell */
-.flyout-root {
+/* Full Arke Shell */
+.app-shell {
   display: flex;
   flex-direction: column;
   width: 100%;
   height: 100%;
-  padding: 14px 14px 10px 14px;
-  gap: 10px;
   background: var(--ground);
 }
 
-/* Header */
-.header {
+/* ---- Arke Top Titlebar ---- */
+.titlebar {
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 0 2px;
+  padding: 0 10px 0 12px;
+  gap: 10px;
   flex-shrink: 0;
 }
 
-.header-left {
+.titlebar-left {
+  width: 148px;
   display: flex;
   align-items: center;
   gap: 8px;
-  min-width: 0;
+  flex-shrink: 0;
 }
 
 .brand-mark {
@@ -142,48 +172,97 @@ html, body {
 
 .app-title {
   font-family: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", sans-serif;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--ink-strong);
   letter-spacing: -0.01em;
 }
 
-.header-actions {
+.titlebar-tools {
+  margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
+  gap: 2px;
 }
 
-.led-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  background: transparent;
-  border: 1.3px solid var(--text-subtle);
+/* Arke Centered Search Input */
+.titlebar-search {
+  flex: 1;
+  max-width: 320px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--wash);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  gap: 6px;
+  transition: background 120ms ease, border-color 120ms ease;
 }
 
-.led-dot.on {
-  background: var(--synced);
-  border-color: var(--synced);
+.titlebar-search:focus-within {
+  background: var(--surface);
+  border-color: var(--signal-border);
 }
 
-.mono-meta {
-  font-family: "Cascadia Mono", "Consolas", "Segoe UI Mono", monospace;
-  font-size: 11px;
+.search-icon {
   color: var(--text-subtle);
-  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
 }
 
-.header-left .mono-meta {
-  font-size: 11.5px;
-  color: var(--text-muted);
+.search-icon svg {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ink-strong);
+  font-family: inherit;
+  font-size: 12px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.search-input::placeholder {
+  color: var(--text-subtle);
+}
+
+.search-clear {
+  border: none;
+  background: transparent;
+  color: var(--text-subtle);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.search-clear:hover {
+  color: var(--ink-strong);
+}
+
+.titlebar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .icon-btn {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 6px;
   border: 1px solid transparent;
   background: transparent;
@@ -196,18 +275,19 @@ html, body {
 }
 
 .icon-btn:hover {
-  background: var(--wash);
-  color: var(--ink-strong);
-}
-
-.icon-btn:active {
   background: var(--wash-strong);
+  color: var(--ink-strong);
 }
 
 .icon-btn.active {
   background: var(--signal-wash);
   border-color: var(--signal-border);
   color: var(--signal);
+}
+
+.icon-btn.close-btn:hover {
+  background: var(--danger-surface);
+  color: var(--danger);
 }
 
 .icon-btn svg {
@@ -220,7 +300,7 @@ html, body {
   stroke-linejoin: round;
 }
 
-/* Arke Toggle Switch */
+/* Toggle Switch */
 .toggle-switch {
   width: 36px;
   height: 20px;
@@ -230,7 +310,6 @@ html, body {
   position: relative;
   cursor: pointer;
   flex-shrink: 0;
-  margin-left: 2px;
   transition: background 140ms ease, border-color 140ms ease;
 }
 
@@ -259,49 +338,262 @@ html, body {
   background: var(--on-signal);
 }
 
-/* Arke Segmented Navigation Bar */
-.segmented-bar {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px;
-  padding: 2px;
-  background: var(--segment-track);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  flex-shrink: 0;
+/* ---- Two-Column Workspace ---- */
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 0 8px 8px 8px;
+  gap: 8px;
 }
 
-.tab-btn {
-  height: 28px;
-  border: none;
-  border-radius: 6px;
+/* ---- Left Sidebar (Arke Navigation Rail) ---- */
+.sidebar {
+  width: 152px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 2px 2px 2px 2px;
+  gap: 4px;
+}
+
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-item {
+  width: 100%;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 7px;
   background: transparent;
-  color: var(--text-subtle);
+  color: var(--text-muted);
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 400;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   cursor: pointer;
-  transition: color 110ms ease, background 110ms ease, box-shadow 110ms ease;
+  text-align: left;
+  transition: background 110ms ease, color 110ms ease, border-color 110ms ease;
 }
 
-.tab-btn:hover {
+.nav-item:hover {
+  background: var(--wash);
   color: var(--ink-strong);
+}
+
+.nav-item.active {
+  background: var(--wash-strong);
+  border-color: var(--line);
+  color: var(--ink-strong);
+  font-weight: 500;
+}
+
+.nav-item.active .nav-icon {
+  color: var(--signal);
+}
+
+.nav-icon {
+  width: 15px;
+  height: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-subtle);
+  flex-shrink: 0;
+}
+
+.nav-icon svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nav-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-badge {
+  font-family: "Cascadia Mono", "Consolas", monospace;
+  font-size: 10.5px;
+  color: var(--text-subtle);
+  padding: 1px 6px;
+  border-radius: 999px;
   background: var(--wash);
 }
 
-.tab-btn.active {
-  background: var(--segment-thumb);
-  color: var(--ink-strong);
-  font-weight: 500;
-  box-shadow: var(--elev-thumb);
+.scan-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--signal);
+  animation: pulse 1.2s ease-in-out infinite;
 }
 
-/* Arke InfoBar / Status Banner */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.sidebar-rule {
+  height: 1px;
+  background: var(--line);
+  margin: 4px 6px;
+}
+
+.sidebar-section {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.sidebar-heading {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-subtle);
+  padding: 2px 9px;
+}
+
+.sidebar-active-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.side-dev-item {
+  width: 100%;
+  padding: 6px 9px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 110ms ease;
+}
+
+.side-dev-item:hover {
+  background: var(--wash);
+}
+
+.side-dev-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.side-dev-bat {
+  font-family: "Cascadia Mono", "Consolas", monospace;
+  font-size: 10.5px;
+  color: var(--text-subtle);
+  flex-shrink: 0;
+}
+
+.side-empty {
+  font-size: 11.5px;
+  color: var(--text-disabled);
+  padding: 4px 9px;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar-radio-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 9px 2px 9px;
+}
+
+/* ---- Right Elevated Rounded Canvas (Arke Content Paper) ---- */
+.canvas {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.canvas-bar {
+  height: 38px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.crumb-sep {
+  color: var(--text-subtle);
+  font-size: 13px;
+}
+
+.crumb-current {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.canvas-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* InfoBar */
 .status-banner {
-  padding: 7px 12px;
+  margin: 8px 14px 0 14px;
+  padding: 7px 11px;
   border-radius: 8px;
   font-size: 12px;
-  background: var(--surface);
+  background: var(--wash);
   border: 1px solid var(--line);
   color: var(--text-muted);
   flex-shrink: 0;
@@ -317,117 +609,129 @@ html, body {
   display: none !important;
 }
 
-/* Pages & Arke Paper Canvas */
-.pages {
-  flex: 1;
-  min-height: 0;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-}
-
 .page {
   display: none;
   flex: 1;
   min-height: 0;
   flex-direction: column;
-  gap: 10px;
 }
 
 .page.active {
   display: flex;
 }
 
-.scroll-list {
+.canvas-scroll {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  padding: 12px 14px 14px 14px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-right: 3px;
+  gap: 14px;
 }
 
-.scroll-list::-webkit-scrollbar {
-  width: 4px;
+.canvas-scroll::-webkit-scrollbar {
+  width: 5px;
 }
 
-.scroll-list::-webkit-scrollbar-track {
+.canvas-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.scroll-list::-webkit-scrollbar-thumb {
+.canvas-scroll::-webkit-scrollbar-thumb {
   background: var(--line-strong);
   border-radius: 999px;
 }
 
-.section-label {
-  font-size: 12px;
+.section-heading {
+  font-size: 12.5px;
   font-weight: 600;
-  color: var(--text-subtle);
-  padding: 8px 4px 2px 4px;
+  color: var(--ink-strong);
+  margin-bottom: 8px;
+  padding-left: 2px;
 }
 
 .empty-state {
   text-align: center;
   color: var(--text-subtle);
-  padding: 48px 16px;
+  padding: 54px 16px;
   white-space: pre-line;
   line-height: 1.6;
   font-size: 12.5px;
 }
 
-/* Arke Surface Card */
-.device-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
+.led-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: transparent;
+  border: 1.3px solid var(--text-subtle);
+}
+
+.led-dot.on {
+  background: var(--synced);
+  border-color: var(--synced);
+}
+
+.mono-meta {
+  font-family: "Cascadia Mono", "Consolas", "Segoe UI Mono", monospace;
+  font-size: 11px;
+  color: var(--text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Arke Drive-Style Connected Device Cards ---- */
+.drive-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.drive-card {
+  background: linear-gradient(0deg, var(--signal-wash), var(--signal-wash)), var(--card-inner-bg);
+  border: 1px solid var(--signal-border);
   border-radius: 10px;
-  padding: 11px 14px;
+  padding: 11px 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  transition: background 110ms ease, border-color 110ms ease;
+  gap: 9px;
+  transition: border-color 110ms ease, background 110ms ease;
 }
 
-.device-card:hover {
-  border-color: var(--line-strong);
+.drive-card.wide {
+  grid-column: 1 / -1;
 }
 
-/* Arke Connected Row: signature warm signal wash */
-.device-card.connected {
-  background: linear-gradient(0deg, var(--signal-wash), var(--signal-wash)), var(--surface);
-  border-color: var(--signal-border);
-}
-
-.card-top {
+.drive-top {
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
 }
 
-.category-badge {
-  width: 34px;
-  height: 34px;
+.cat-icon-tile {
+  width: 32px;
+  height: 32px;
   border-radius: 8px;
-  background: var(--wash);
-  border: 1px solid var(--line);
-  color: var(--text-subtle);
+  background: var(--signal-wash);
+  border: 1px solid var(--signal-border);
+  color: var(--signal);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-.device-card.connected .category-badge {
-  background: var(--signal-wash);
-  border-color: var(--signal-border);
-  color: var(--signal);
+.cat-icon-tile.muted {
+  background: var(--wash);
+  border-color: var(--line);
+  color: var(--text-subtle);
 }
 
-.category-badge svg {
-  width: 17px;
-  height: 17px;
+.cat-icon-tile svg {
+  width: 16px;
+  height: 16px;
   stroke: currentColor;
   fill: none;
   stroke-width: 1.5;
@@ -435,7 +739,7 @@ html, body {
   stroke-linejoin: round;
 }
 
-.card-mid {
+.drive-mid {
   flex: 1;
   min-width: 0;
   display: flex;
@@ -451,7 +755,7 @@ html, body {
 }
 
 .device-name {
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--ink-strong);
   overflow: hidden;
@@ -478,70 +782,99 @@ html, body {
   stroke-linejoin: round;
 }
 
-.meta-row {
+.drive-sub {
   display: flex;
   align-items: center;
   gap: 5px;
-  min-width: 0;
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--text-subtle);
-}
-
-.status-text {
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.status-text.connected {
-  color: var(--text-muted);
-}
-
-.status-text.connecting {
-  color: var(--signal);
-}
-
-.meta-sep {
-  color: var(--text-disabled);
-}
-
-.proto-label {
   overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+.proto-tag {
+  font-family: "Cascadia Mono", "Consolas", monospace;
+  font-size: 10.5px;
+  color: var(--signal);
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--signal-wash);
   white-space: nowrap;
 }
 
-/* Single Battery Meter */
-.single-bat {
-  display: inline-flex;
-  align-items: center;
+/* Arke Drive Progress Bar (single & TWS) */
+.drive-meter {
+  display: flex;
+  flex-direction: column;
   gap: 5px;
-  flex-shrink: 0;
 }
 
-.single-bat-track {
-  display: block;
-  width: 16px;
+.drive-bar-track {
+  width: 100%;
   height: 4px;
   border-radius: 999px;
   background: var(--track-bg);
   overflow: hidden;
 }
 
-.single-bat-fill {
+.drive-bar-fill {
   display: block;
   height: 100%;
   border-radius: 999px;
 }
 
-.single-bat-text {
+.drive-meter-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   font-family: "Cascadia Mono", "Consolas", monospace;
   font-size: 11px;
-  font-weight: 500;
-  color: var(--text-muted);
+  color: var(--text-subtle);
 }
 
-.single-bat-text.low {
+.tws-bars {
+  display: flex;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--ground);
+  border: 1px solid var(--line);
+}
+
+.tws-cell {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tws-cell-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "Cascadia Mono", "Consolas", monospace;
+  font-size: 11px;
+}
+
+.tws-lbl {
+  color: var(--text-subtle);
+}
+
+.tws-val {
+  color: var(--ink-strong);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.tws-val.low {
   color: var(--danger);
+}
+
+.tws-div {
+  width: 1px;
+  background: var(--line);
 }
 
 .bolt-svg {
@@ -551,8 +884,107 @@ html, body {
   flex-shrink: 0;
 }
 
-/* Arke Buttons (Standard Outlined / Primary Signal / Quiet) */
-.card-actions {
+/* Arke Segmented ANC Strip */
+.anc-strip {
+  background: var(--segment-track);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 2px;
+  display: flex;
+  gap: 2px;
+}
+
+.anc-btn {
+  flex: 1;
+  height: 26px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-subtle);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 110ms ease, color 110ms ease, box-shadow 110ms ease;
+}
+
+.anc-btn:hover {
+  color: var(--ink-strong);
+  background: var(--wash);
+}
+
+.anc-btn.active {
+  background: var(--segment-thumb);
+  color: var(--signal);
+  font-weight: 500;
+  box-shadow: var(--elev-thumb);
+}
+
+/* ---- Arke Unified List Box (like `最近使用的文件`) ---- */
+.unified-list {
+  background: var(--card-inner-bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  transition: background 100ms ease;
+}
+
+.list-row + .list-row {
+  border-top: 1px solid var(--line);
+}
+
+.list-row:hover {
+  background: var(--wash);
+}
+
+.list-row-mid {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.list-row-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--text-subtle);
+  overflow: hidden;
+}
+
+.mini-bat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mini-bat-track {
+  display: block;
+  width: 18px;
+  height: 3.5px;
+  border-radius: 999px;
+  background: var(--track-bg);
+  overflow: hidden;
+}
+
+.mini-bat-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+/* Buttons */
+.row-actions {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -573,14 +1005,14 @@ html, body {
 }
 
 .more-btn:hover {
-  background: var(--wash);
+  background: var(--wash-strong);
   color: var(--ink-strong);
 }
 
 .pill-btn {
-  height: 28px;
+  height: 26px;
   border-radius: 6px;
-  padding: 0 11px;
+  padding: 0 10px;
   font-family: inherit;
   font-size: 12px;
   font-weight: 500;
@@ -589,7 +1021,6 @@ html, body {
   transition: background 110ms ease, color 110ms ease, border-color 110ms ease;
 }
 
-/* Primary filled: Arke Orange signal */
 .pill-btn.primary {
   background: var(--signal);
   color: var(--on-signal);
@@ -597,10 +1028,9 @@ html, body {
 }
 
 .pill-btn.primary:hover:not(:disabled) {
-  background: var(--signal-hover);
+  filter: brightness(1.08);
 }
 
-/* Standard outlined (Arke default card/row action) */
 .pill-btn.standard {
   background: var(--overlay);
   color: var(--ink-strong);
@@ -613,7 +1043,6 @@ html, body {
   color: var(--signal);
 }
 
-/* Secondary / Quiet outlined (Disconnect / Stop / Back) */
 .pill-btn.secondary {
   background: transparent;
   color: var(--text-muted);
@@ -621,9 +1050,8 @@ html, body {
 }
 
 .pill-btn.secondary:hover:not(:disabled) {
-  background: var(--wash);
+  background: var(--wash-strong);
   color: var(--ink-strong);
-  border-color: var(--text-subtle);
 }
 
 .pill-btn:disabled {
@@ -631,143 +1059,21 @@ html, body {
   cursor: default;
 }
 
-.card-action-btn {
-  min-width: 58px;
-}
-
-body.lang-en .card-action-btn {
-  min-width: 78px;
-}
-
-/* Recessed TWS Battery Deck */
-.battery-deck {
-  background: var(--ground);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 8px 11px;
-  display: flex;
-  align-items: stretch;
-  gap: 10px;
-}
-
-.tws-cell {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.tws-cell-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-}
-
-.tws-label {
-  font-family: "Cascadia Mono", "Consolas", monospace;
-  font-size: 11px;
-  color: var(--text-subtle);
-}
-
-.tws-val-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-
-.tws-val {
-  font-family: "Cascadia Mono", "Consolas", monospace;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--ink-strong);
-}
-
-.tws-val.low {
-  color: var(--danger);
-}
-
-.tws-bar-track {
-  width: 100%;
-  height: 3px;
-  border-radius: 999px;
-  background: var(--track-bg);
-  overflow: hidden;
-}
-
-.tws-bar-fill {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-}
-
-.tws-divider {
-  width: 1px;
-  background: var(--line);
-  margin: 2px 0;
-}
-
-/* Arke Segmented ANC Strip (recessed track + raised overlay thumb) */
-.anc-strip {
-  background: var(--ground);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 2px;
-  display: flex;
-  gap: 2px;
-}
-
-.anc-btn {
-  flex: 1;
-  height: 26px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text-subtle);
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 400;
-  cursor: pointer;
-  transition: background 110ms ease, color 110ms ease, box-shadow 110ms ease;
-}
-
-.anc-btn:hover {
-  color: var(--ink-strong);
-  background: var(--wash);
-}
-
-.anc-btn.active {
-  background: var(--segment-thumb);
-  color: var(--signal);
-  font-weight: 500;
-  box-shadow: var(--elev-thumb);
-}
-
-/* Scan Controls */
-.scan-controls {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
 .chip-btn {
-  height: 28px;
+  height: 26px;
   border-radius: 6px;
-  padding: 0 11px;
-  background: var(--surface);
+  padding: 0 10px;
+  background: transparent;
   color: var(--text-muted);
   border: 1px solid var(--line);
   font-family: inherit;
-  font-size: 12px;
-  font-weight: 400;
+  font-size: 11.5px;
   cursor: pointer;
   transition: background 110ms ease, color 110ms ease, border-color 110ms ease;
 }
 
 .chip-btn:hover {
-  background: var(--wash-strong);
+  background: var(--wash);
   color: var(--ink-strong);
   border-color: var(--line-strong);
 }
@@ -779,17 +1085,14 @@ body.lang-en .card-action-btn {
   font-weight: 500;
 }
 
-.scan-count {
-  margin-left: auto;
-}
-
 /* Signal Bars */
 .signal-bars {
   display: inline-flex;
   align-items: flex-end;
   gap: 2px;
-  height: 14px;
+  height: 13px;
   flex-shrink: 0;
+  margin-right: 4px;
 }
 
 .signal-bar {
@@ -802,26 +1105,18 @@ body.lang-en .card-action-btn {
   background: var(--signal);
 }
 
-/* Arke Grouped Settings Cards (heading above + 1px internal hairlines) */
-.settings-list {
-  gap: 10px;
+/* ---- Arke Settings Page (Visual Theme Cards + 10 Accent Swatches + Grouped Rows) ---- */
+.settings-scroll {
+  gap: 14px;
 }
 
-.settings-group {
+.settings-section {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-}
-
-.settings-group-heading {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-subtle);
-  padding: 2px 4px 0 4px;
 }
 
 .arke-card {
-  background: var(--surface);
+  background: var(--card-inner-bg);
   border: 1px solid var(--line);
   border-radius: 10px;
   overflow: hidden;
@@ -829,17 +1124,61 @@ body.lang-en .card-action-btn {
   flex-direction: column;
 }
 
-.setting-row {
+.setting-block {
+  padding: 12px 14px;
   display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 14px;
-  gap: 12px;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
 }
 
+.setting-block + .setting-block,
 .setting-row + .setting-row {
   border-top: 1px solid var(--line);
+}
+
+.accent-block::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 2.5px;
+  border-radius: 0 2px 2px 0;
+  background: var(--signal);
+}
+
+.setting-row-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+}
+
+.row-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--text-subtle);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.row-icon svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .setting-text {
@@ -859,10 +1198,239 @@ body.lang-en .card-action-btn {
 .setting-desc {
   font-size: 11.5px;
   color: var(--text-subtle);
-  line-height: 1.35;
 }
 
-/* Arke Compact Segmented Control */
+/* Arke Visual 3-Card Theme Picker */
+.theme-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding-left: 26px;
+}
+
+.theme-card {
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--ground);
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 120ms ease, transform 100ms ease;
+}
+
+.theme-card:hover {
+  border-color: var(--line-strong);
+}
+
+.theme-card.active {
+  border-color: var(--signal);
+  box-shadow: 0 0 0 1px var(--signal-wash);
+}
+
+.theme-thumb {
+  height: 54px;
+  display: flex;
+  padding: 5px;
+  gap: 5px;
+}
+
+.thumb-light {
+  background: #EBEBED;
+}
+
+.thumb-light .th-side {
+  width: 24%;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 3px 2px;
+}
+
+.thumb-light .th-side span {
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(27, 27, 27, 0.22);
+}
+
+.thumb-light .th-main {
+  flex: 1;
+  background: #FFFFFF;
+  border-radius: 4px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+}
+
+.thumb-light .th-line {
+  height: 3.5px;
+  border-radius: 2px;
+  background: rgba(27, 27, 27, 0.22);
+}
+
+.thumb-dark {
+  background: #101012;
+}
+
+.thumb-dark .th-side {
+  width: 24%;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 3px 2px;
+}
+
+.thumb-dark .th-side span {
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(205, 208, 213, 0.24);
+}
+
+.thumb-dark .th-main {
+  flex: 1;
+  background: #1C1D20;
+  border-radius: 4px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+}
+
+.thumb-dark .th-line {
+  height: 3.5px;
+  border-radius: 2px;
+  background: rgba(205, 208, 213, 0.24);
+}
+
+.thumb-system {
+  padding: 0;
+  gap: 0;
+}
+
+.th-half {
+  flex: 1;
+  display: flex;
+  padding: 5px;
+  gap: 4px;
+}
+
+.th-half-l {
+  background: #EBEBED;
+}
+
+.th-half-l .th-side {
+  width: 34%;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 3px 1px;
+}
+
+.th-half-l .th-side span {
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(27, 27, 27, 0.24);
+}
+
+.th-half-l .th-main {
+  flex: 1;
+  background: #FFFFFF;
+  border-radius: 3px 0 0 3px;
+  padding: 5px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.th-half-l .th-line {
+  height: 3.5px;
+  border-radius: 2px;
+  background: rgba(27, 27, 27, 0.22);
+}
+
+.th-half-r {
+  background: #101012;
+}
+
+.th-half-r .th-main {
+  flex: 1;
+  background: #1C1D20;
+  border-radius: 0 3px 3px 0;
+  padding: 5px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+}
+
+.th-half-r .th-line {
+  height: 3.5px;
+  border-radius: 2px;
+  background: rgba(205, 208, 213, 0.24);
+}
+
+.th-line.w70 { width: 72%; }
+.th-line.w50 { width: 48%; }
+
+.th-pill {
+  position: absolute;
+  right: 5px;
+  bottom: 6px;
+  width: 14px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--signal);
+}
+
+.theme-card-label {
+  padding: 5px 6px;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  border-top: 1px solid var(--line);
+}
+
+.theme-card.active .theme-card-label {
+  color: var(--ink-strong);
+  font-weight: 500;
+}
+
+/* Arke 10-Swatch Accent Color Row */
+.accent-name-label {
+  font-size: 12px;
+  color: var(--text-subtle);
+}
+
+.accent-swatches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 26px;
+  flex-wrap: wrap;
+}
+
+.swatch-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  position: relative;
+  transition: transform 110ms ease;
+}
+
+.swatch-btn:hover {
+  transform: scale(1.1);
+}
+
+.swatch-btn.active {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.6px var(--ink-strong);
+}
+
+/* Compact Segmented Control */
 .compact-seg {
   display: inline-flex;
   gap: 2px;
@@ -883,9 +1451,7 @@ body.lang-en .card-action-btn {
   color: var(--text-subtle);
   font-family: inherit;
   font-size: 11.5px;
-  font-weight: 400;
   cursor: pointer;
-  transition: background 110ms ease, color 110ms ease, box-shadow 110ms ease;
 }
 
 .seg-opt:hover {
@@ -920,7 +1486,6 @@ body.lang-en .card-action-btn {
   background: transparent;
   color: var(--text-muted);
   font-size: 14px;
-  font-weight: 500;
   cursor: pointer;
 }
 
@@ -943,51 +1508,7 @@ body.lang-en .card-action-btn {
   color: var(--ink-strong);
 }
 
-.back-btn {
-  width: 100%;
-  height: 32px;
-  flex-shrink: 0;
-}
-
-/* Footer */
-.footer-divider {
-  height: 1px;
-  background: var(--line);
-  flex-shrink: 0;
-}
-
-.footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 2px;
-  flex-shrink: 0;
-}
-
-.footer-left {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.footer-link {
-  background: transparent;
-  border: none;
-  border-radius: 6px;
-  color: var(--text-subtle);
-  font-family: inherit;
-  font-size: 12px;
-  padding: 4px 8px;
-  cursor: pointer;
-  transition: color 110ms ease, background 110ms ease;
-}
-
-.footer-link:hover {
-  color: var(--ink-strong);
-  background: var(--wash);
-}
-
-/* Arke Floating Context Menu (r_12 outer, 4px inset, r_8 items) */
+/* Arke Floating Context Menu */
 .context-menu {
   position: fixed;
   z-index: 999;
@@ -1013,7 +1534,6 @@ body.lang-en .card-action-btn {
   font-family: inherit;
   font-size: 12.5px;
   cursor: pointer;
-  transition: background 100ms ease, color 100ms ease;
 }
 
 .ctx-item:hover {
