@@ -174,12 +174,12 @@ const I18N = {
 };
 
 const RELEASE_FALLBACK = {
-  tag: "v0.2.1",
-  setupUrl: "https://github.com/SprintzerZz/BlueSnap/releases/download/v0.2.1/BlueSnap-v0.2.1-win64-setup.exe",
+  tag: "v0.2.2",
+  setupUrl: "https://github.com/SprintzerZz/BlueSnap/releases/download/v0.2.2/BlueSnap-v0.2.2-win64-setup.exe",
   setupSize: "3.38 MB",
-  portableUrl: "https://github.com/SprintzerZz/BlueSnap/releases/download/v0.2.1/BlueSnap-v0.2.1-win64-portable.zip",
+  portableUrl: "https://github.com/SprintzerZz/BlueSnap/releases/download/v0.2.2/BlueSnap-v0.2.2-win64-portable.zip",
   portableSize: "2.12 MB",
-  shaUrl: "https://github.com/SprintzerZz/BlueSnap/releases/download/v0.2.1/SHA256SUMS.txt",
+  shaUrl: "https://github.com/SprintzerZz/BlueSnap/releases/download/v0.2.2/SHA256SUMS.txt",
 };
 
 let currentLang = (navigator.language || "zh").toLowerCase().startsWith("zh") ? "zh" : "en";
