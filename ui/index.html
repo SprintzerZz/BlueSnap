@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BlueSnap</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="flyout-root" class="flyout-root">
+    <!-- Top Header -->
+    <header class="header">
+      <div class="header-left">
+        <span class="app-title">BlueSnap</span>
+        <span id="header-led" class="led-dot"></span>
+        <span id="conn-meta" class="mono-meta"></span>
+      </div>
+      <div class="header-actions">
+        <button id="btn-refresh" class="icon-btn" type="button" aria-label="Refresh"></button>
+        <button id="btn-pin" class="icon-btn" type="button" aria-label="Pin"></button>
+        <button id="btn-settings" class="icon-btn" type="button" aria-label="Settings"></button>
+        <button id="sw-radio" class="toggle-switch" type="button" role="switch" aria-checked="true">
+          <span class="toggle-knob"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Segmented Navigation Bar -->
+    <nav class="segmented-bar">
+      <button id="tab-paired" class="tab-btn active" type="button"></button>
+      <button id="tab-nearby" class="tab-btn" type="button"></button>
+    </nav>
+
+    <!-- Inline Status Banner -->
+    <div id="status-banner" class="status-banner hidden"></div>
+
+    <!-- Pages -->
+    <main class="pages">
+      <!-- Page 0: Paired Devices -->
+      <section id="page-paired" class="page active">
+        <div id="paired-list" class="scroll-list"></div>
+      </section>
+
+      <!-- Page 1: Nearby Scan -->
+      <section id="page-nearby" class="page">
+        <div class="scan-controls">
+          <button id="btn-scan-toggle" class="pill-btn primary" type="button"></button>
+          <button id="btn-hide-unnamed" class="chip-btn" type="button"></button>
+          <span id="scan-count" class="mono-meta scan-count"></span>
+        </div>
+        <div id="scan-list" class="scroll-list"></div>
+      </section>
+
+      <!-- Page 2: Settings -->
+      <section id="page-settings" class="page">
+        <div class="scroll-list settings-list">
+          <div class="device-card setting-row">
+            <div class="setting-text">
+              <div id="set-autostart-title" class="setting-title"></div>
+              <div id="set-autostart-desc" class="setting-desc"></div>
+            </div>
+            <button id="sw-autostart" class="toggle-switch" type="button" role="switch">
+              <span class="toggle-knob"></span>
+            </button>
+          </div>
+
+          <div class="device-card setting-row">
+            <div class="setting-text">
+              <div id="set-lang-title" class="setting-title"></div>
+              <div id="set-lang-desc" class="setting-desc"></div>
+            </div>
+            <div id="seg-lang" class="compact-seg">
+              <button data-val="system" class="seg-opt" type="button"></button>
+              <button data-val="zh" class="seg-opt" type="button"></button>
+              <button data-val="en" class="seg-opt" type="button"></button>
+            </div>
+          </div>
+
+          <div class="device-card setting-row">
+            <div class="setting-text">
+              <div id="set-theme-title" class="setting-title"></div>
+              <div id="set-theme-desc" class="setting-desc"></div>
+            </div>
+            <div id="seg-theme" class="compact-seg">
+              <button data-val="system" class="seg-opt" type="button"></button>
+              <button data-val="dark" class="seg-opt" type="button"></button>
+              <button data-val="light" class="seg-opt" type="button"></button>
+            </div>
+          </div>
+
+          <div class="device-card setting-row">
+            <div class="setting-text">
+              <div id="set-audio-title" class="setting-title"></div>
+              <div id="set-audio-desc" class="setting-desc"></div>
+            </div>
+            <button id="sw-auto-audio" class="toggle-switch" type="button" role="switch">
+              <span class="toggle-knob"></span>
+            </button>
+          </div>
+
+          <div class="device-card setting-row">
+            <div class="setting-text">
+              <div id="set-lowbat-title" class="setting-title"></div>
+              <div id="set-lowbat-desc" class="setting-desc"></div>
+            </div>
+            <button id="sw-low-bat" class="toggle-switch" type="button" role="switch">
+              <span class="toggle-knob"></span>
+            </button>
+          </div>
+
+          <div class="device-card setting-row">
+            <div class="setting-text">
+              <div id="set-threshold-title" class="setting-title"></div>
+              <div id="set-threshold-desc" class="setting-desc"></div>
+            </div>
+            <div class="stepper-box">
+              <button id="btn-thresh-dec" class="stepper-btn" type="button">−</button>
+              <span id="val-thresh" class="stepper-value">20%</span>
+              <button id="btn-thresh-inc" class="stepper-btn" type="button">+</button>
+            </div>
+          </div>
+        </div>
+        <button id="btn-back" class="pill-btn secondary back-btn" type="button"></button>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <div class="footer-divider"></div>
+    <footer class="footer">
+      <div class="footer-left">
+        <span id="footer-led" class="led-dot"></span>
+        <span id="footer-status" class="mono-meta"></span>
+      </div>
+      <button id="btn-sys-settings" class="footer-link" type="button"></button>
+    </footer>
+  </div>
+
+  <!-- Floating Context Menu -->
+  <div id="context-menu" class="context-menu hidden"></div>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
