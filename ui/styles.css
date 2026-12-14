@@ -1,53 +1,71 @@
-/* BlueSnap Graphite Precision Design System (Dark & Light, strict 4px grid) */
+/* BlueSnap — Arke-inspired Design System (Koimsurai/Arke exact palette, elevation & spacing tokens) */
 
 :root[data-theme="dark"] {
-  --surface-recessed: #0F0F10;
-  --window-bg: #141415;
-  --card-bg: #19191B;
-  --card-hover: #1F1F22;
-  --card-connected-bg: #1F1F22;
-  --raised-bg: #26262A;
-  --raised-hover: #2F2F34;
-  --border: rgba(237, 237, 237, 0.08);
-  --border-strong: rgba(237, 237, 237, 0.14);
-  --text-primary: #EDEDED;
-  --text-secondary: #A1A1A6;
-  --text-muted: #7E7E85;
-  --primary-btn-bg: #EDEDED;
-  --primary-btn-hover: #FFFFFF;
-  --primary-btn-text: #141415;
-  --accent: #38BDF8;
-  --accent-text: #09151E;
-  --success: #4CC38A;
-  --warning: #E5A93B;
-  --danger: #E5484D;
-  --track-bg: rgba(237, 237, 237, 0.10);
-  --tile-border: rgba(237, 237, 237, 0.09);
+  --ground: #101012;
+  --surface: #18191B;
+  --overlay: #222326;
+  --ink: #CDD0D5;
+  --ink-strong: #E4E6EA;
+  --text-muted: rgba(205, 208, 213, 0.77);
+  --text-subtle: rgba(205, 208, 213, 0.58);
+  --text-disabled: rgba(205, 208, 213, 0.34);
+
+  --line: rgba(205, 208, 213, 0.08);
+  --line-strong: rgba(205, 208, 213, 0.16);
+  --wash: rgba(205, 208, 213, 0.045);
+  --wash-strong: rgba(205, 208, 213, 0.08);
+
+  --signal: #FB923C;
+  --signal-hover: #FDBA74;
+  --on-signal: #1A0F0A;
+  --signal-wash: rgba(251, 146, 60, 0.10);
+  --signal-border: rgba(251, 146, 60, 0.28);
+
+  --synced: #6CCB5F;
+  --warning: #F2C661;
+  --danger: #F07A8C;
+  --danger-surface: #331E20;
+  --danger-border: rgba(240, 122, 140, 0.32);
+
+  --segment-track: rgba(205, 208, 213, 0.055);
+  --segment-thumb: #222326;
+  --elev-thumb: 0 1px 2px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --elev-menu: 0 10px 28px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.28);
+  --track-bg: rgba(205, 208, 213, 0.11);
 }
 
 :root[data-theme="light"] {
-  --surface-recessed: #EFEFF1;
-  --window-bg: #FAFAFA;
-  --card-bg: #FFFFFF;
-  --card-hover: #F7F7F9;
-  --card-connected-bg: #FFFFFF;
-  --raised-bg: #F2F2F4;
-  --raised-hover: #E8E8EC;
-  --border: rgba(23, 23, 23, 0.08);
-  --border-strong: rgba(23, 23, 23, 0.15);
-  --text-primary: #171717;
-  --text-secondary: #525252;
-  --text-muted: #737373;
-  --primary-btn-bg: #171717;
-  --primary-btn-hover: #2C2C2C;
-  --primary-btn-text: #FFFFFF;
-  --accent: #0284C7;
-  --accent-text: #FFFFFF;
-  --success: #16A34A;
-  --warning: #C17C00;
-  --danger: #DC2626;
-  --track-bg: rgba(23, 23, 23, 0.09);
-  --tile-border: rgba(23, 23, 23, 0.07);
+  --ground: #F3F3F3;
+  --surface: #FBFBFB;
+  --overlay: #FFFFFF;
+  --ink: #1B1B1B;
+  --ink-strong: #111111;
+  --text-muted: rgba(27, 27, 27, 0.78);
+  --text-subtle: rgba(27, 27, 27, 0.63);
+  --text-disabled: rgba(27, 27, 27, 0.36);
+
+  --line: rgba(27, 27, 27, 0.10);
+  --line-strong: rgba(27, 27, 27, 0.22);
+  --wash: rgba(27, 27, 27, 0.045);
+  --wash-strong: rgba(27, 27, 27, 0.08);
+
+  --signal: #C2410C;
+  --signal-hover: #9A3412;
+  --on-signal: #FFFFFF;
+  --signal-wash: rgba(194, 65, 12, 0.10);
+  --signal-border: rgba(194, 65, 12, 0.30);
+
+  --synced: #107C10;
+  --warning: #875000;
+  --danger: #C4314B;
+  --danger-surface: #FDE7E9;
+  --danger-border: rgba(196, 49, 75, 0.30);
+
+  --segment-track: rgba(27, 27, 27, 0.055);
+  --segment-thumb: #FFFFFF;
+  --elev-thumb: 0 1px 2px rgba(0, 0, 0, 0.10), 0 0 0 1px rgba(27, 27, 27, 0.06);
+  --elev-menu: 0 10px 28px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
+  --track-bg: rgba(27, 27, 27, 0.10);
 }
 
 * {
@@ -62,21 +80,24 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: var(--window-bg);
-  color: var(--text-primary);
+  background: var(--ground);
+  color: var(--ink);
   font-family: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", sans-serif;
   font-size: 13px;
+  font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
 
+/* Outer Ground Shell */
 .flyout-root {
   display: flex;
   flex-direction: column;
   width: 100%;
   height: 100%;
-  padding: 16px 16px 12px 16px;
-  gap: 12px;
-  background: var(--window-bg);
+  padding: 14px 14px 10px 14px;
+  gap: 10px;
+  background: var(--ground);
 }
 
 /* Header */
@@ -85,6 +106,7 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  padding: 0 2px;
   flex-shrink: 0;
 }
 
@@ -95,17 +117,41 @@ html, body {
   min-width: 0;
 }
 
+.brand-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--signal-wash);
+  border: 1px solid var(--signal-border);
+  color: var(--signal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brand-mark svg {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .app-title {
   font-family: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", sans-serif;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
+  color: var(--ink-strong);
   letter-spacing: -0.01em;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   flex-shrink: 0;
 }
 
@@ -115,55 +161,58 @@ html, body {
   border-radius: 50%;
   flex-shrink: 0;
   background: transparent;
-  border: 1.3px solid var(--text-muted);
+  border: 1.3px solid var(--text-subtle);
 }
 
 .led-dot.on {
-  background: var(--success);
-  border-color: var(--success);
+  background: var(--synced);
+  border-color: var(--synced);
 }
 
 .mono-meta {
   font-family: "Cascadia Mono", "Consolas", "Segoe UI Mono", monospace;
   font-size: 11px;
-  color: var(--text-muted);
+  color: var(--text-subtle);
   font-variant-numeric: tabular-nums;
 }
 
 .header-left .mono-meta {
-  font-size: 12px;
-  color: var(--text-secondary);
+  font-size: 11.5px;
+  color: var(--text-muted);
 }
 
 .icon-btn {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
   border: 1px solid transparent;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 120ms, color 120ms, border-color 120ms;
+  transition: background 110ms ease, color 110ms ease, border-color 110ms ease;
 }
 
 .icon-btn:hover {
-  background: var(--raised-bg);
-  border-color: var(--border);
-  color: var(--text-primary);
+  background: var(--wash);
+  color: var(--ink-strong);
+}
+
+.icon-btn:active {
+  background: var(--wash-strong);
 }
 
 .icon-btn.active {
-  background: var(--raised-bg);
-  border-color: var(--border-strong);
-  color: var(--accent);
+  background: var(--signal-wash);
+  border-color: var(--signal-border);
+  color: var(--signal);
 }
 
 .icon-btn svg {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   stroke: currentColor;
   fill: none;
   stroke-width: 1.6;
@@ -171,17 +220,22 @@ html, body {
   stroke-linejoin: round;
 }
 
-/* Toggle Switch */
+/* Arke Toggle Switch */
 .toggle-switch {
-  width: 38px;
+  width: 36px;
   height: 20px;
   border-radius: 999px;
-  border: 1.1px solid var(--text-muted);
-  background: var(--surface-recessed);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
   position: relative;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background 150ms, border-color 150ms;
+  margin-left: 2px;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.toggle-switch:hover {
+  border-color: var(--text-subtle);
 }
 
 .toggle-switch .toggle-knob {
@@ -191,76 +245,79 @@ html, body {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--text-secondary);
-  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background 150ms;
+  background: var(--text-subtle);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background 140ms ease;
 }
 
 .toggle-switch.checked {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--signal);
+  border-color: var(--signal);
 }
 
 .toggle-switch.checked .toggle-knob {
-  transform: translateX(18px);
-  background: var(--accent-text);
+  transform: translateX(16px);
+  background: var(--on-signal);
 }
 
-/* Segmented Tabs */
+/* Arke Segmented Navigation Bar */
 .segmented-bar {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2px;
-  padding: 3px;
-  background: var(--surface-recessed);
-  border: 1px solid var(--border);
+  padding: 2px;
+  background: var(--segment-track);
+  border: 1px solid var(--line);
   border-radius: 8px;
   flex-shrink: 0;
 }
 
 .tab-btn {
   height: 28px;
-  border: 1px solid transparent;
+  border: none;
   border-radius: 6px;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-subtle);
   font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 12.5px;
+  font-weight: 400;
   cursor: pointer;
-  transition: color 120ms, background 120ms;
+  transition: color 110ms ease, background 110ms ease, box-shadow 110ms ease;
 }
 
 .tab-btn:hover {
-  color: var(--text-primary);
+  color: var(--ink-strong);
+  background: var(--wash);
 }
 
 .tab-btn.active {
-  background: var(--raised-bg);
-  color: var(--text-primary);
-  border-color: var(--border);
+  background: var(--segment-thumb);
+  color: var(--ink-strong);
+  font-weight: 500;
+  box-shadow: var(--elev-thumb);
 }
 
-/* Status Banner */
+/* Arke InfoBar / Status Banner */
 .status-banner {
-  padding: 8px 12px;
+  padding: 7px 12px;
   border-radius: 8px;
   font-size: 12px;
-  background: var(--card-bg);
-  border: 1px solid var(--border-strong);
-  color: var(--text-secondary);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text-muted);
   flex-shrink: 0;
 }
 
 .status-banner.error {
-  border-color: var(--danger);
-  color: var(--danger);
+  background: var(--danger-surface);
+  border-color: var(--danger-border);
+  color: var(--ink-strong);
 }
 
 .hidden {
   display: none !important;
 }
 
-/* Pages & Scroll Areas */
+/* Pages & Arke Paper Canvas */
 .pages {
   flex: 1;
   min-height: 0;
@@ -274,7 +331,7 @@ html, body {
   flex: 1;
   min-height: 0;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .page.active {
@@ -287,8 +344,8 @@ html, body {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding-right: 4px;
+  gap: 6px;
+  padding-right: 3px;
 }
 
 .scroll-list::-webkit-scrollbar {
@@ -300,61 +357,62 @@ html, body {
 }
 
 .scroll-list::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: 2px;
+  background: var(--line-strong);
+  border-radius: 999px;
 }
 
 .section-label {
   font-size: 12px;
-  font-weight: 500;
-  color: var(--text-muted);
-  padding: 6px 2px 0 2px;
+  font-weight: 600;
+  color: var(--text-subtle);
+  padding: 8px 4px 2px 4px;
 }
 
 .empty-state {
   text-align: center;
-  color: var(--text-muted);
+  color: var(--text-subtle);
   padding: 48px 16px;
   white-space: pre-line;
   line-height: 1.6;
+  font-size: 12.5px;
 }
 
-/* Device Card */
+/* Arke Surface Card */
 .device-card {
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 14px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  transition: background 120ms, border-color 120ms;
+  transition: background 110ms ease, border-color 110ms ease;
 }
 
 .device-card:hover {
-  background: var(--card-hover);
-  border-color: var(--border-strong);
+  border-color: var(--line-strong);
 }
 
+/* Arke Connected Row: signature warm signal wash */
 .device-card.connected {
-  background: var(--card-connected-bg);
-  border-color: var(--border-strong);
+  background: linear-gradient(0deg, var(--signal-wash), var(--signal-wash)), var(--surface);
+  border-color: var(--signal-border);
 }
 
 .card-top {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
 }
 
 .category-badge {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 8px;
-  background: var(--surface-recessed);
-  border: 1px solid var(--tile-border);
-  color: var(--text-muted);
+  background: var(--wash);
+  border: 1px solid var(--line);
+  color: var(--text-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -362,13 +420,14 @@ html, body {
 }
 
 .device-card.connected .category-badge {
-  background: var(--raised-bg);
-  color: var(--text-primary);
+  background: var(--signal-wash);
+  border-color: var(--signal-border);
+  color: var(--signal);
 }
 
 .category-badge svg {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
   stroke: currentColor;
   fill: none;
   stroke-width: 1.5;
@@ -381,20 +440,20 @@ html, body {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 .name-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
 }
 
 .device-name {
   font-size: 13.5px;
   font-weight: 500;
-  color: var(--text-primary);
+  color: var(--ink-strong);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -403,7 +462,7 @@ html, body {
 .pin-mark {
   width: 11px;
   height: 11px;
-  color: var(--accent);
+  color: var(--signal);
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -425,7 +484,7 @@ html, body {
   gap: 5px;
   min-width: 0;
   font-size: 12px;
-  color: var(--text-muted);
+  color: var(--text-subtle);
 }
 
 .status-text {
@@ -434,15 +493,15 @@ html, body {
 }
 
 .status-text.connected {
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .status-text.connecting {
-  color: var(--accent);
+  color: var(--signal);
 }
 
 .meta-sep {
-  color: var(--text-muted);
+  color: var(--text-disabled);
 }
 
 .proto-label {
@@ -463,7 +522,7 @@ html, body {
   display: block;
   width: 16px;
   height: 4px;
-  border-radius: 2px;
+  border-radius: 999px;
   background: var(--track-bg);
   overflow: hidden;
 }
@@ -471,14 +530,14 @@ html, body {
 .single-bat-fill {
   display: block;
   height: 100%;
-  border-radius: 2px;
+  border-radius: 999px;
 }
 
 .single-bat-text {
   font-family: "Cascadia Mono", "Consolas", monospace;
   font-size: 11px;
   font-weight: 500;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .single-bat-text.low {
@@ -488,11 +547,11 @@ html, body {
 .bolt-svg {
   width: 9px;
   height: 11px;
-  fill: var(--success);
+  fill: var(--synced);
   flex-shrink: 0;
 }
 
-/* Action Buttons */
+/* Arke Buttons (Standard Outlined / Primary Signal / Quiet) */
 .card-actions {
   display: flex;
   align-items: center;
@@ -502,11 +561,11 @@ html, body {
 
 .more-btn {
   width: 26px;
-  height: 28px;
-  border-radius: 8px;
+  height: 26px;
+  border-radius: 6px;
   border: 1px solid transparent;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-subtle);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -514,64 +573,78 @@ html, body {
 }
 
 .more-btn:hover {
-  background: var(--raised-bg);
-  border-color: var(--border);
-  color: var(--text-primary);
+  background: var(--wash);
+  color: var(--ink-strong);
 }
 
 .pill-btn {
-  height: 32px;
-  border-radius: 8px;
-  padding: 0 12px;
+  height: 28px;
+  border-radius: 6px;
+  padding: 0 11px;
   font-family: inherit;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 120ms, color 120ms, border-color 120ms;
+  transition: background 110ms ease, color 110ms ease, border-color 110ms ease;
 }
 
+/* Primary filled: Arke Orange signal */
 .pill-btn.primary {
-  background: var(--primary-btn-bg);
-  color: var(--primary-btn-text);
-  border: none;
+  background: var(--signal);
+  color: var(--on-signal);
+  border: 1px solid transparent;
 }
 
 .pill-btn.primary:hover:not(:disabled) {
-  background: var(--primary-btn-hover);
+  background: var(--signal-hover);
 }
 
+/* Standard outlined (Arke default card/row action) */
+.pill-btn.standard {
+  background: var(--overlay);
+  color: var(--ink-strong);
+  border: 1px solid var(--line-strong);
+}
+
+.pill-btn.standard:hover:not(:disabled) {
+  background: var(--signal-wash);
+  border-color: var(--signal-border);
+  color: var(--signal);
+}
+
+/* Secondary / Quiet outlined (Disconnect / Stop / Back) */
 .pill-btn.secondary {
-  background: var(--raised-bg);
-  color: var(--text-secondary);
-  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--line-strong);
 }
 
 .pill-btn.secondary:hover:not(:disabled) {
-  background: var(--raised-hover);
-  color: var(--text-primary);
-  border-color: var(--border-strong);
+  background: var(--wash);
+  color: var(--ink-strong);
+  border-color: var(--text-subtle);
 }
 
 .pill-btn:disabled {
-  opacity: 0.55;
+  opacity: 0.45;
   cursor: default;
 }
 
 .card-action-btn {
-  min-width: 64px;
+  min-width: 58px;
 }
 
 body.lang-en .card-action-btn {
-  min-width: 82px;
+  min-width: 78px;
 }
 
 /* Recessed TWS Battery Deck */
 .battery-deck {
-  background: var(--surface-recessed);
-  border: 1px solid var(--border);
+  background: var(--ground);
+  border: 1px solid var(--line);
   border-radius: 8px;
-  padding: 8px 12px;
+  padding: 8px 11px;
   display: flex;
   align-items: stretch;
   gap: 10px;
@@ -582,7 +655,7 @@ body.lang-en .card-action-btn {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .tws-cell-top {
@@ -595,7 +668,7 @@ body.lang-en .card-action-btn {
 .tws-label {
   font-family: "Cascadia Mono", "Consolas", monospace;
   font-size: 11px;
-  color: var(--text-muted);
+  color: var(--text-subtle);
 }
 
 .tws-val-wrap {
@@ -608,7 +681,7 @@ body.lang-en .card-action-btn {
   font-family: "Cascadia Mono", "Consolas", monospace;
   font-size: 11.5px;
   font-weight: 500;
-  color: var(--text-primary);
+  color: var(--ink-strong);
 }
 
 .tws-val.low {
@@ -618,7 +691,7 @@ body.lang-en .card-action-btn {
 .tws-bar-track {
   width: 100%;
   height: 3px;
-  border-radius: 1.5px;
+  border-radius: 999px;
   background: var(--track-bg);
   overflow: hidden;
 }
@@ -626,87 +699,84 @@ body.lang-en .card-action-btn {
 .tws-bar-fill {
   display: block;
   height: 100%;
-  border-radius: 1.5px;
+  border-radius: 999px;
 }
 
 .tws-divider {
   width: 1px;
-  background: var(--border);
+  background: var(--line);
   margin: 2px 0;
 }
 
-/* Recessed Hardware ANC Strip */
+/* Arke Segmented ANC Strip (recessed track + raised overlay thumb) */
 .anc-strip {
-  background: var(--surface-recessed);
-  border: 1px solid var(--border);
+  background: var(--ground);
+  border: 1px solid var(--line);
   border-radius: 8px;
-  padding: 3px;
+  padding: 2px;
   display: flex;
-  gap: 3px;
+  gap: 2px;
 }
 
 .anc-btn {
   flex: 1;
-  height: 28px;
+  height: 26px;
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-subtle);
   font-family: inherit;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 400;
   cursor: pointer;
-  transition: background 120ms, color 120ms;
+  transition: background 110ms ease, color 110ms ease, box-shadow 110ms ease;
 }
 
 .anc-btn:hover {
-  color: var(--text-primary);
-  background: var(--raised-bg);
+  color: var(--ink-strong);
+  background: var(--wash);
 }
 
 .anc-btn.active {
-  background: var(--primary-btn-bg);
-  color: var(--primary-btn-text);
+  background: var(--segment-thumb);
+  color: var(--signal);
+  font-weight: 500;
+  box-shadow: var(--elev-thumb);
 }
 
 /* Scan Controls */
 .scan-controls {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
 .chip-btn {
-  height: 32px;
-  border-radius: 8px;
-  padding: 0 12px;
-  background: var(--card-bg);
-  color: var(--text-secondary);
-  border: 1px solid var(--border);
+  height: 28px;
+  border-radius: 6px;
+  padding: 0 11px;
+  background: var(--surface);
+  color: var(--text-muted);
+  border: 1px solid var(--line);
   font-family: inherit;
   font-size: 12px;
   font-weight: 400;
   cursor: pointer;
-  transition: background 120ms, color 120ms, border-color 120ms;
+  transition: background 110ms ease, color 110ms ease, border-color 110ms ease;
 }
 
 .chip-btn:hover {
-  background: var(--raised-bg);
-  color: var(--text-primary);
-  border-color: var(--border-strong);
+  background: var(--wash-strong);
+  color: var(--ink-strong);
+  border-color: var(--line-strong);
 }
 
 .chip-btn.active {
-  background: var(--primary-btn-bg);
-  color: var(--primary-btn-text);
-  border-color: var(--primary-btn-bg);
+  background: var(--signal-wash);
+  color: var(--signal);
+  border-color: var(--signal-border);
   font-weight: 500;
-}
-
-.chip-btn.active:hover {
-  background: var(--primary-btn-hover);
-  border-color: var(--primary-btn-hover);
 }
 
 .scan-count {
@@ -729,20 +799,47 @@ body.lang-en .card-action-btn {
 }
 
 .signal-bar.lit {
-  background: var(--accent);
+  background: var(--signal);
 }
 
-/* Settings Page */
+/* Arke Grouped Settings Cards (heading above + 1px internal hairlines) */
 .settings-list {
-  gap: 8px;
+  gap: 10px;
+}
+
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings-group-heading {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-subtle);
+  padding: 2px 4px 0 4px;
+}
+
+.arke-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .setting-row {
+  display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 16px;
+  padding: 10px 14px;
   gap: 12px;
+}
+
+.setting-row + .setting-row {
+  border-top: 1px solid var(--line);
 }
 
 .setting-text {
@@ -756,102 +853,106 @@ body.lang-en .card-action-btn {
 .setting-title {
   font-size: 13px;
   font-weight: 500;
-  color: var(--text-primary);
+  color: var(--ink-strong);
 }
 
 .setting-desc {
   font-size: 11.5px;
-  color: var(--text-muted);
+  color: var(--text-subtle);
   line-height: 1.35;
 }
 
+/* Arke Compact Segmented Control */
 .compact-seg {
   display: inline-flex;
   gap: 2px;
-  padding: 3px;
+  padding: 2px;
   border-radius: 8px;
-  background: var(--surface-recessed);
-  border: 1px solid var(--border);
+  background: var(--segment-track);
+  border: 1px solid var(--line);
   flex-shrink: 0;
 }
 
 .seg-opt {
   height: 24px;
-  min-width: 40px;
+  min-width: 38px;
   padding: 0 8px;
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-subtle);
   font-family: inherit;
   font-size: 11.5px;
-  font-weight: 500;
+  font-weight: 400;
   cursor: pointer;
+  transition: background 110ms ease, color 110ms ease, box-shadow 110ms ease;
 }
 
 .seg-opt:hover {
-  color: var(--text-primary);
-  background: var(--raised-bg);
+  color: var(--ink-strong);
+  background: var(--wash);
 }
 
 .seg-opt.active {
-  background: var(--primary-btn-bg);
-  color: var(--primary-btn-text);
+  background: var(--segment-thumb);
+  color: var(--ink-strong);
+  font-weight: 500;
+  box-shadow: var(--elev-thumb);
 }
 
+/* Numeric Stepper */
 .stepper-box {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 3px;
+  padding: 2px;
   border-radius: 8px;
-  background: var(--surface-recessed);
-  border: 1px solid var(--border);
+  background: var(--segment-track);
+  border: 1px solid var(--line);
   flex-shrink: 0;
 }
 
 .stepper-btn {
-  width: 26px;
+  width: 24px;
   height: 24px;
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
 }
 
 .stepper-btn:hover:not(:disabled) {
-  background: var(--raised-bg);
-  color: var(--text-primary);
+  background: var(--segment-thumb);
+  color: var(--ink-strong);
 }
 
 .stepper-btn:disabled {
-  color: var(--text-muted);
-  opacity: 0.45;
+  color: var(--text-disabled);
   cursor: default;
 }
 
 .stepper-value {
-  min-width: 38px;
+  min-width: 36px;
   text-align: center;
   font-family: "Cascadia Mono", "Consolas", monospace;
   font-size: 12px;
   font-weight: 500;
-  color: var(--text-primary);
+  color: var(--ink-strong);
 }
 
 .back-btn {
   width: 100%;
-  height: 34px;
+  height: 32px;
   flex-shrink: 0;
 }
 
 /* Footer */
 .footer-divider {
   height: 1px;
-  background: var(--border);
+  background: var(--line);
   flex-shrink: 0;
 }
 
@@ -859,69 +960,74 @@ body.lang-en .card-action-btn {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding: 0 2px;
   flex-shrink: 0;
 }
 
 .footer-left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 
 .footer-link {
   background: transparent;
   border: none;
   border-radius: 6px;
-  color: var(--text-muted);
+  color: var(--text-subtle);
   font-family: inherit;
   font-size: 12px;
   padding: 4px 8px;
   cursor: pointer;
+  transition: color 110ms ease, background 110ms ease;
 }
 
 .footer-link:hover {
-  color: var(--text-primary);
-  background: var(--raised-bg);
+  color: var(--ink-strong);
+  background: var(--wash);
 }
 
-/* Context Menu */
+/* Arke Floating Context Menu (r_12 outer, 4px inset, r_8 items) */
 .context-menu {
   position: fixed;
   z-index: 999;
-  min-width: 176px;
+  min-width: 184px;
   padding: 4px;
-  border-radius: 8px;
-  background: var(--card-bg);
-  border: 1px solid var(--border-strong);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  border-radius: 12px;
+  background: var(--overlay);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--elev-menu);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 
 .ctx-item {
   width: 100%;
   text-align: left;
-  padding: 6px 12px;
+  padding: 7px 10px;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   background: transparent;
-  color: var(--text-primary);
+  color: var(--ink);
   font-family: inherit;
   font-size: 12.5px;
   cursor: pointer;
+  transition: background 100ms ease, color 100ms ease;
 }
 
 .ctx-item:hover {
-  background: var(--raised-bg);
+  background: var(--wash-strong);
+  color: var(--ink-strong);
 }
 
 .ctx-item.danger:hover {
+  background: var(--danger-surface);
   color: var(--danger);
 }
 
 .ctx-sep {
   height: 1px;
-  background: var(--border);
+  background: var(--line);
   margin: 4px 8px;
 }

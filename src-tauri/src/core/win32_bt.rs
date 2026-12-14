@@ -654,7 +654,7 @@ pub fn apply_dwm_window_chrome(hwnd_raw: isize, dark: bool) {
     let hwnd = HWND(hwnd_raw as *mut c_void);
     let dark_val: i32 = if dark { 1 } else { 0 };
     let corner: i32 = DWMWCP_ROUND.0;
-    let border_col: u32 = hex_to_colorref(if dark { "#2B2B2E" } else { "#D8D8DC" });
+    let border_col: u32 = hex_to_colorref(if dark { "#26272B" } else { "#D4D4D6" });
     unsafe {
         let _ = DwmSetWindowAttribute(
             hwnd,

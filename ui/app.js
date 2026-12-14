@@ -49,10 +49,10 @@ function t(key, vars) {
 }
 
 function batteryColorVar(lvl) {
-  if (lvl == null) return "var(--text-muted)";
+  if (lvl == null) return "var(--text-subtle)";
   if (lvl <= state.config.low_battery_threshold) return "var(--danger)";
   if (lvl <= 40) return "var(--warning)";
-  return "var(--success)";
+  return "var(--synced)";
 }
 
 function primaryBatteryLevel(bat) {
@@ -128,6 +128,8 @@ function renderChrome() {
   document.getElementById("btn-sys-settings").textContent = t("sys_settings");
 
   // Settings strings & values
+  document.getElementById("set-grp-general").textContent = t("set_grp_general");
+  document.getElementById("set-grp-audio").textContent = t("set_grp_audio");
   document.getElementById("set-autostart-title").textContent = t("set_autostart_title");
   document.getElementById("set-autostart-desc").textContent = t("set_autostart_desc");
   document.getElementById("set-lang-title").textContent = t("set_lang_title");
@@ -276,7 +278,7 @@ function buildPairedCard(dev) {
 
   const actBtn = document.createElement("button");
   actBtn.type = "button";
-  actBtn.className = `pill-btn card-action-btn ${isConn ? "secondary" : "primary"}`;
+  actBtn.className = `pill-btn card-action-btn ${isConn ? "secondary" : "standard"}`;
   actBtn.disabled = isBusy;
   if (dev.state === "connecting") actBtn.textContent = t("btn_connecting");
   else if (dev.state === "disconnecting") actBtn.textContent = t("btn_disconnecting");

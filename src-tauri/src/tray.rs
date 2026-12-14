@@ -240,15 +240,15 @@ pub fn render_tray_rgba(battery_level: Option<u8>, radio_on: Option<bool>) -> Ve
     if let Some(raw_lvl) = battery_level {
         let lvl = raw_lvl.min(100);
         let ring_col = if lvl <= 20 {
-            (0xE5, 0x48, 0x4D, 255) // danger red
+            (0xF0, 0x7A, 0x8C, 255) // Arke danger
         } else if lvl <= 40 {
-            (0xE5, 0xA9, 0x3B, 255) // warning amber
+            (0xF2, 0xC6, 0x61, 255) // Arke warning
         } else {
-            (0x4C, 0xC3, 0x8A, 255) // studio emerald
+            (0x6C, 0xCB, 0x5F, 255) // Arke synced green
         };
 
-        // Matte graphite backdrop disc
-        fill_circle(&mut buf, size, 32.0, 32.0, 30.0, (20, 20, 21, 240));
+        // Arke ground disc (#101012)
+        fill_circle(&mut buf, size, 32.0, 32.0, 30.0, (0x10, 0x10, 0x12, 245));
         // Subtle background ring track
         draw_arc(&mut buf, size, 32.0, 32.0, 26.0, 5.0, 1.0, (237, 237, 237, 42));
         // Active progress arc

@@ -46,9 +46,9 @@ pub fn show_flyout(app: &AppHandle<Wry>, open_scan: bool) {
         tauri::async_runtime::block_on(async move { svc.snapshot().await.resolved_dark })
     };
     let bg = if dark {
-        tauri::window::Color(0x14, 0x14, 0x15, 255)
+        tauri::window::Color(0x10, 0x10, 0x12, 255)
     } else {
-        tauri::window::Color(0xFA, 0xFA, 0xFA, 255)
+        tauri::window::Color(0xF3, 0xF3, 0xF3, 255)
     };
     let _ = win.set_background_color(Some(bg));
     if let Ok(hwnd) = win.hwnd() {
