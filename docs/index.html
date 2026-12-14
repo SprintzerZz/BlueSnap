@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BlueSnap — Windows 10/11 极速蓝牙与 2.4G 无线外设托盘浮窗</title>
+  <meta name="description" content="基于 Rust + Tauri 2 构建的 Windows 10/11 极速蓝牙与 2.4GHz USB HID 托盘浮窗。2.1 MB 单文件，支持 Core Audio 一键秒连、罗技 HID++ 2.0 电量与主流 TWS 分耳电量/降噪控制。" />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Caveat:wght@700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;600;700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./site.css" />
+</head>
+<body>
+  <!-- Fixed Floating Glass Pill Navbar -->
+  <header class="nav-wrap">
+    <nav class="navbar" aria-label="Primary Navigation">
+      <a class="brand" href="#">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M7 7l10 10-5 4V3l5 4-10 10" />
+          </svg>
+        </span>
+        <span>BlueSnap</span>
+      </a>
+
+      <div class="nav-right">
+        <div class="nav-links">
+          <a href="#features" data-i18n="nav_features">核心特性</a>
+          <a href="#protocols" data-i18n="nav_protocols">支持设备</a>
+          <a href="#download" data-i18n="nav_download">下载安装</a>
+          <a href="#faqs" data-i18n="nav_faq">常见问题</a>
+        </div>
+        <button id="lang-btn" class="lang-toggle" type="button" aria-label="Switch language">EN</button>
+        <a class="btn-pill" href="#download">
+          <span data-i18n="nav_cta">免费下载</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Asymmetric Split Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-left">
+            <h1 data-i18n="hero_title">Windows<br />蓝牙与 2.4G，<br />一秒丝滑掌控。</h1>
+            <p class="hero-desc" data-i18n="hero_desc">
+              基于 Rust + Tauri 2 原生重构，仅 2.1 MB 绿色单文件。秒开系统托盘浮窗、Core Audio 一键连耳机、主流 TWS 分耳电量与降噪切换，同时免驱直读罗技 2.4G 鼠标键盘电量。
+            </p>
+
+            <!-- Signature Pill Action Bar -->
+            <div class="hero-action-bar">
+              <div class="action-bar-meta">
+                <span class="action-bar-ver">
+                  <span class="ver-dot" aria-hidden="true"></span>
+                  <span id="hero-version">BlueSnap v0.2.1</span>
+                </span>
+                <span class="action-bar-sub" id="hero-meta">Windows 10 / 11 x64 · 3.38 MB Setup</span>
+              </div>
+              <a id="hero-download-btn" class="btn-pill" href="https://github.com/SprintzerZz/BlueSnap/releases/download/v0.2.1/BlueSnap-v0.2.1-win64-setup.exe">
+                <span data-i18n="hero_cta">下载安装版</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </a>
+            </div>
+
+            <div class="hero-sub-links">
+              <span data-i18n="hero_also">也可以：</span>
+              <a id="hero-portable-link" href="https://github.com/SprintzerZz/BlueSnap/releases/download/v0.2.1/BlueSnap-v0.2.1-win64-portable.zip" data-i18n="hero_portable">绿色便携版 (.zip · 2.12 MB)</a>
+              <span>·</span>
+              <a href="https://github.com/SprintzerZz/BlueSnap" target="_blank" rel="noopener" data-i18n="hero_github">查看 GitHub 源码 (MIT)</a>
+            </div>
+          </div>
+
+          <!-- Right: Tactile Dual-Preview Stage -->
+          <div class="hero-stage">
+            <div class="starburst-seal" aria-hidden="true">
+              <svg viewBox="0 0 120 120">
+                <path fill="#ffe169" stroke="#000" stroke-width="3" d="M60 4l9.5 11.2 14.4-3.1 2.7 14.5 14.2 3.9-4.2 14.1 11.1 9.8-10.2 10.7 5.5 13.7-13.9 5.1-1.3 14.7-14.7-1.7-8.4 12.1L60 106l-9.7 10.9-8.4-12.1-14.7 1.7-1.3-14.7-13.9-5.1 5.5-13.7L7.3 54.4l11.1-9.8-4.2-14.1 14.2-3.9 2.7-14.5 14.4 3.1z" />
+              </svg>
+              <span class="starburst-text" data-i18n="hero_seal">Rust 原生<br />2.1 MB</span>
+            </div>
+
+            <div class="stage-backplate">
+              <div class="stage-card">
+                <div class="stage-header">
+                  <div class="stage-tabs" role="tablist" aria-label="App preview mode">
+                    <button type="button" class="stage-tab active" data-screen="home" role="tab" aria-selected="true" data-i18n="tab_home">双栏主页</button>
+                    <button type="button" class="stage-tab" data-screen="settings" role="tab" aria-selected="false" data-i18n="tab_settings">10 色主题</button>
+                  </div>
+                  <span class="stage-hand-note" data-i18n="stage_note">Arke 风格 DWM 浮窗</span>
+                </div>
+                <div class="stage-screen">
+                  <img src="./preview-home.png" alt="BlueSnap Arke-inspired two-column home workspace" class="active" data-screen-img="home" />
+                  <img src="./preview-settings.png" alt="BlueSnap visual theme preview cards and 10 accent colors" data-screen-img="settings" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Monochrome Warm Brand Marquee -->
+      <div class="marquee-section" aria-label="Supported device brands">
+        <div class="marquee-track">
+          <span class="marquee-item">HUAWEI FreeBuds <span class="marquee-dot"></span></span>
+          <span class="marquee-item">BOSE QuietComfort <span class="marquee-dot"></span></span>
+          <span class="marquee-item">SONY 1000X <span class="marquee-dot"></span></span>
+          <span class="marquee-item">Apple AirPods <span class="marquee-dot"></span></span>
+          <span class="marquee-item">Logitech LIGHTSPEED <span class="marquee-dot"></span></span>
+          <span class="marquee-item">Samsung Galaxy Buds <span class="marquee-dot"></span></span>
+          <span class="marquee-item">Beats <span class="marquee-dot"></span></span>
+          <span class="marquee-item">Anker Soundcore <span class="marquee-dot"></span></span>
+          <span class="marquee-item">Google Fast Pair <span class="marquee-dot"></span></span>
+          <span class="marquee-item">Xiaomi <span class="marquee-dot"></span></span>
+          <!-- Duplicate for seamless loop -->
+          <span class="marquee-item" aria-hidden="true">HUAWEI FreeBuds <span class="marquee-dot"></span></span>
+          <span class="marquee-item" aria-hidden="true">BOSE QuietComfort <span class="marquee-dot"></span></span>
+          <span class="marquee-item" aria-hidden="true">SONY 1000X <span class="marquee-dot"></span></span>
+          <span class="marquee-item" aria-hidden="true">Apple AirPods <span class="marquee-dot"></span></span>
+          <span class="marquee-item" aria-hidden="true">Logitech LIGHTSPEED <span class="marquee-dot"></span></span>
+          <span class="marquee-item" aria-hidden="true">Samsung Galaxy Buds <span class="marquee-dot"></span></span>
+          <span class="marquee-item" aria-hidden="true">Beats <span class="marquee-dot"></span></span>
+          <span class="marquee-item" aria-hidden="true">Anker Soundcore <span class="marquee-dot"></span></span>
+          <span class="marquee-item" aria-hidden="true">Google Fast Pair <span class="marquee-dot"></span></span>
+          <span class="marquee-item" aria-hidden="true">Xiaomi <span class="marquee-dot"></span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tier-1 Core Features inside Rounded Peach Band -->
+    <section id="features" class="peach-band-wrap">
+      <div class="container">
+        <div class="peach-band">
+          <div class="section-head">
+            <h2 data-i18n="feat_title">核心能力，一张托盘全搞定</h2>
+            <p data-i18n="feat_sub">告别 Windows 三层设置菜单与滞后电量，原生 Win32 + WinRT + Core Audio 协同加速。</p>
+          </div>
+
+          <div class="ticket-grid">
+            <!-- Card 1 -->
+            <div class="ticket-wrap">
+              <div class="ticket-backplate"></div>
+              <article class="ticket-card">
+                <div class="ticket-body">
+                  <div class="ticket-icon-row">
+                    <span class="ticket-badge">WinRT + Win32</span>
+                    <span class="ticket-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" /></svg>
+                    </span>
+                  </div>
+                  <h3 data-i18n="f1_title">毫秒级秒开与双栈流式扫描</h3>
+                  <p data-i18n="f1_desc">缓存枚举已配对设备瞬间弹出，扫描页并行捕获 BLE 广播与 Classic 设备，自动去重轮换 RPA 地址并过滤无名干扰广播。</p>
+                </div>
+                <div>
+                  <div class="ticket-divider"></div>
+                  <div class="ticket-stub">
+                    <span class="stub-value">&lt;100ms</span>
+                    <span class="stub-action" data-i18n="f1_tag">双栈极速 →</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="ticket-wrap">
+              <div class="ticket-backplate"></div>
+              <article class="ticket-card">
+                <div class="ticket-body">
+                  <div class="ticket-icon-row">
+                    <span class="ticket-badge">Core Audio KS</span>
+                    <span class="ticket-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6" /><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" /></svg>
+                    </span>
+                  </div>
+                  <h3 data-i18n="f2_title">音频内核流一键秒连切换</h3>
+                  <p data-i18n="f2_desc">直连驱动发送 KSPROPSETID_BtAudio 指令重连或断开耳机，连接成功后自动通过 IPolicyConfig 切为默认播放设备。</p>
+                </div>
+                <div>
+                  <div class="ticket-divider"></div>
+                  <div class="ticket-stub">
+                    <span class="stub-value">1 Click</span>
+                    <span class="stub-action" data-i18n="f2_tag">自动切输出 →</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="ticket-wrap">
+              <div class="ticket-backplate"></div>
+              <article class="ticket-card">
+                <div class="ticket-body">
+                  <div class="ticket-icon-row">
+                    <span class="ticket-badge">4-Layer Fusion</span>
+                    <span class="ticket-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="2" /><path d="M22 11v2M6 11v2M10 11v2M14 11v2" /></svg>
+                    </span>
+                  </div>
+                  <h3 data-i18n="f3_title">四层融合电量 + 托盘圆环数字</h3>
+                  <p data-i18n="f3_desc">融合厂商 SPP、被动 BLE 广播、Win32 PnP 与 GATT 指数退避，实时绘制 64×64 高分任务栏圆环数字电量图标。</p>
+                </div>
+                <div>
+                  <div class="ticket-divider"></div>
+                  <div class="ticket-stub">
+                    <span class="stub-value">4-Layer</span>
+                    <span class="stub-action" data-i18n="f3_tag">精确到分耳 →</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="ticket-wrap">
+              <div class="ticket-backplate"></div>
+              <article class="ticket-card">
+                <div class="ticket-body">
+                  <div class="ticket-icon-row">
+                    <span class="ticket-badge">2.4GHz USB HID</span>
+                    <span class="ticket-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="5" /><path d="M12 7v4" /></svg>
+                    </span>
+                  </div>
+                  <h3 data-i18n="f4_title">原生 2.4G 无线键鼠电量监控</h3>
+                  <p data-i18n="f4_desc">免装 G HUB / Options+，原生 Win32 hid.dll 直读罗技 Lightspeed / Unifying / Bolt 全系鼠标键盘，附带 30 分钟休眠缓存。</p>
+                </div>
+                <div>
+                  <div class="ticket-divider"></div>
+                  <div class="ticket-stub">
+                    <span class="stub-value">2.4GHz</span>
+                    <span class="stub-action" data-i18n="f4_tag">免驱直读 →</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Card 5 -->
+            <div class="ticket-wrap">
+              <div class="ticket-backplate"></div>
+              <article class="ticket-card">
+                <div class="ticket-body">
+                  <div class="ticket-icon-row">
+                    <span class="ticket-badge">RfcommPool</span>
+                    <span class="ticket-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2" /><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14" /></svg>
+                    </span>
+                  </div>
+                  <h3 data-i18n="f5_title">常驻复用 RFCOMM 长连接池</h3>
+                  <p data-i18n="f5_desc">每台耳机复用单条长连接与独立后台读线程，并支持 Winsock AF_BTH 裸通道，彻底解决连点降噪时的端口占用报错。</p>
+                </div>
+                <div>
+                  <div class="ticket-divider"></div>
+                  <div class="ticket-stub">
+                    <span class="stub-value">0 Lag</span>
+                    <span class="stub-action" data-i18n="f5_tag">稳如原生 →</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Card 6 -->
+            <div class="ticket-wrap">
+              <div class="ticket-backplate"></div>
+              <article class="ticket-card">
+                <div class="ticket-body">
+                  <div class="ticket-icon-row">
+                    <span class="ticket-badge">Arke UI + DWM</span>
+                    <span class="ticket-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M9 3v18M3 9h18" /></svg>
+                    </span>
+                  </div>
+                  <h3 data-i18n="f6_title">Arke 双栏工作区与 10 色主题</h3>
+                  <p data-i18n="f6_desc">无白边原生 Win11 DWM 圆角浮窗，支持顶部 Ctrl+F 搜索、浅色/深色/跟随系统缩略图切换、10 种强调色与中英双语。</p>
+                </div>
+                <div>
+                  <div class="ticket-divider"></div>
+                  <div class="ticket-stub">
+                    <span class="stub-value">10 Colors</span>
+                    <span class="stub-action" data-i18n="f6_tag">零黑框闪屏 →</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div class="band-footer-cta">
+            <a class="btn-pill lg" href="#download">
+              <span data-i18n="feat_cta">立即免费下载 BlueSnap</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tier-2 Supported Protocols on Open Cream Canvas -->
+    <section id="protocols" class="protocols-section">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="proto_title">主流耳机与 2.4G 外设，<br />原生协议全支持</h2>
+          <p data-i18n="proto_sub">不装臃肿的厂商大套件，一套 2.1 MB 原生 Rust 协议栈统一接管电量与降噪。</p>
+        </div>
+
+        <div class="ticket-grid">
+          <!-- Protocol 1 -->
+          <div class="ticket-wrap">
+            <div class="ticket-backplate alt"></div>
+            <article class="ticket-card">
+              <div class="ticket-body">
+                <div class="ticket-icon-row">
+                  <span class="ticket-badge">Huawei SPP</span>
+                </div>
+                <h3 data-i18n="p1_title">华为 / 荣耀 FreeBuds</h3>
+                <p data-i18n="p1_desc">覆盖 FreeBuds 3/4/5/6、Pro 系列、4i/5i/6i、SE、FreeClip。自动区分半入耳与入耳型号，一键切换均衡降噪、轻度降噪、通透与关闭。</p>
+              </div>
+              <div>
+                <div class="ticket-divider"></div>
+                <div class="ticket-stub">
+                  <span class="stub-value">L · R · Box</span>
+                  <span class="stub-action">+ ANC</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Protocol 2 -->
+          <div class="ticket-wrap">
+            <div class="ticket-backplate alt"></div>
+            <article class="ticket-card">
+              <div class="ticket-body">
+                <div class="ticket-icon-row">
+                  <span class="ticket-badge">Bose BMAP</span>
+                </div>
+                <h3 data-i18n="p2_title">Bose QC / NC / Ultra</h3>
+                <p data-i18n="p2_desc">覆盖 QC35/45/Ultra、NC700、QC Earbuds 与 SoundLink。含 Winsock AF_BTH 裸通道适配，兼容 Legacy ANR 与 CNC 降噪/通透切换。</p>
+              </div>
+              <div>
+                <div class="ticket-divider"></div>
+                <div class="ticket-stub">
+                  <span class="stub-value">BMAP ch8</span>
+                  <span class="stub-action">ANC / Aware</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Protocol 3 -->
+          <div class="ticket-wrap">
+            <div class="ticket-backplate alt"></div>
+            <article class="ticket-card">
+              <div class="ticket-body">
+                <div class="ticket-icon-row">
+                  <span class="ticket-badge">Sony MDR v1/v2</span>
+                </div>
+                <h3 data-i18n="p3_title">索尼 WH / WF-1000X</h3>
+                <p data-i18n="p3_desc">覆盖 WH/WF-1000XM3/4/5、LinkBuds、WH-CH 与 ULT WEAR。支持头戴单电与真无线分耳+充电盒电量及降噪/环境声切换。</p>
+              </div>
+              <div>
+                <div class="ticket-divider"></div>
+                <div class="ticket-stub">
+                  <span class="stub-value">MDR v1/2</span>
+                  <span class="stub-action">ANC / Amb</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Protocol 4 -->
+          <div class="ticket-wrap">
+            <div class="ticket-backplate alt"></div>
+            <article class="ticket-card">
+              <div class="ticket-body">
+                <div class="ticket-icon-row">
+                  <span class="ticket-badge">Continuity BLE</span>
+                </div>
+                <h3 data-i18n="p4_title">Apple AirPods &amp; Beats</h3>
+                <p data-i18n="p4_desc">后台被动监听 0x004C Continuity 广播，零额外连接即可识别 AirPods 1/2/3/4/Pro/Max 及 20+ 款 Beats 型号与分耳/盒电量。</p>
+              </div>
+              <div>
+                <div class="ticket-divider"></div>
+                <div class="ticket-stub">
+                  <span class="stub-value">Passive BLE</span>
+                  <span class="stub-action">L · R · Case</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Protocol 5 -->
+          <div class="ticket-wrap">
+            <div class="ticket-backplate alt"></div>
+            <article class="ticket-card">
+              <div class="ticket-body">
+                <div class="ticket-icon-row">
+                  <span class="ticket-badge">HID++ 2.0</span>
+                </div>
+                <h3 data-i18n="p5_title">罗技 2.4G 鼠键全系</h3>
+                <p data-i18n="p5_desc">Lightspeed / Unifying / Logi Bolt 接收器免驱直读（G304 / GPW / G502 / MX Master / MX Mechanical 等），支持充电状态与休眠缓存。</p>
+              </div>
+              <div>
+                <div class="ticket-divider"></div>
+                <div class="ticket-stub">
+                  <span class="stub-value">2.4G HID++</span>
+                  <span class="stub-action" data-i18n="p5_tag">免装 G HUB</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Protocol 6 -->
+          <div class="ticket-wrap">
+            <div class="ticket-backplate alt"></div>
+            <article class="ticket-card">
+              <div class="ticket-body">
+                <div class="ticket-icon-row">
+                  <span class="ticket-badge">Samsung · Fast Pair</span>
+                </div>
+                <h3 data-i18n="p6_title">三星 · Soundcore · 小米</h3>
+                <p data-i18n="p6_desc">支持 Galaxy Buds SPP 降噪/电量、Anker Soundcore、Google Fast Pair (0xFE2C)、小米广播 (0x038F) 与通用 PnP / GATT / USB HID 兜底。</p>
+              </div>
+              <div>
+                <div class="ticket-divider"></div>
+                <div class="ticket-stub">
+                  <span class="stub-value">Universal</span>
+                  <span class="stub-action">SPP + GATT</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download Comparison Section (Mirrors Lenny's Pricing Section) -->
+    <section id="download" class="download-section">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="dl_title">完全免费开源，开箱即用</h2>
+          <div class="hand-banner" data-i18n="dl_hand">⚡ Rust + Tauri 2 原生编译 · 告别 27 MB 臃肿运行时 ⚡</div>
+        </div>
+
+        <div class="compare-grid">
+          <!-- Portable Card -->
+          <article class="plan-card">
+            <div>
+              <span class="plan-kicker" data-i18n="plan_port_kicker">Portable ZIP</span>
+              <h3 class="plan-title" data-i18n="plan_port_title">绿色便携版</h3>
+              <div class="plan-price-row">
+                <span class="plan-metric" id="portable-size">2.12 MB</span>
+                <span class="plan-metric-note" id="portable-ver">v0.2.1 · x64</span>
+              </div>
+              <ul class="plan-list">
+                <li>
+                  <span class="plan-check" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.6 2.6L10 3.2" /></svg></span>
+                  <span data-i18n="port_f1">单文件原生 BlueSnap.exe，零 Python / Qt 依赖</span>
+                </li>
+                <li>
+                  <span class="plan-check" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.6 2.6L10 3.2" /></svg></span>
+                  <span data-i18n="port_f2">解压双击即用，适合 U 盘随身携带或免安装环境</span>
+                </li>
+                <li>
+                  <span class="plan-check" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.6 2.6L10 3.2" /></svg></span>
+                  <span data-i18n="port_f3">复用 Windows 10/11 内置 Edge WebView2 运行时</span>
+                </li>
+                <li>
+                  <span class="plan-check" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.6 2.6L10 3.2" /></svg></span>
+                  <span data-i18n="port_f4">内含完整蓝牙 + 2.4G HID++ 与 10 色主题功能</span>
+                </li>
+              </ul>
+            </div>
+            <a id="card-portable-btn" class="btn-pill lg secondary" href="https://github.com/SprintzerZz/BlueSnap/releases/download/v0.2.1/BlueSnap-v0.2.1-win64-portable.zip">
+              <span data-i18n="btn_dl_portable">下载绿色便携版 (.zip)</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </article>
+
+          <!-- Installer Card (Featured) -->
+          <article class="plan-card featured">
+            <div class="starburst-seal" aria-hidden="true">
+              <svg viewBox="0 0 120 120">
+                <path fill="#ffe169" stroke="#000" stroke-width="3" d="M60 4l9.5 11.2 14.4-3.1 2.7 14.5 14.2 3.9-4.2 14.1 11.1 9.8-10.2 10.7 5.5 13.7-13.9 5.1-1.3 14.7-14.7-1.7-8.4 12.1L60 106l-9.7 10.9-8.4-12.1-14.7 1.7-1.3-14.7-13.9-5.1 5.5-13.7L7.3 54.4l11.1-9.8-4.2-14.1 14.2-3.9 2.7-14.5 14.4 3.1z" />
+              </svg>
+              <span class="starburst-text" data-i18n="plan_seal">推荐<br />安装版</span>
+            </div>
+
+            <div>
+              <span class="plan-kicker" data-i18n="plan_setup_kicker">Windows Installer</span>
+              <h3 class="plan-title" data-i18n="plan_setup_title">标准安装版</h3>
+              <div class="plan-price-row">
+                <span class="plan-metric" id="setup-size">3.38 MB</span>
+                <span class="plan-metric-note" id="setup-ver">v0.2.1 · x64</span>
+              </div>
+              <ul class="plan-list">
+                <li>
+                  <span class="plan-check" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.6 2.6L10 3.2" /></svg></span>
+                  <span data-i18n="setup_f1">现代 Inno Setup 向导，免管理员权限一键安装</span>
+                </li>
+                <li>
+                  <span class="plan-check" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.6 2.6L10 3.2" /></svg></span>
+                  <span data-i18n="setup_f2">可选开机静默常驻托盘启动（--minimized 无黑框）</span>
+                </li>
+                <li>
+                  <span class="plan-check" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.6 2.6L10 3.2" /></svg></span>
+                  <span data-i18n="setup_f3">自动创建开始菜单快捷方式与标准卸载程序</span>
+                </li>
+                <li>
+                  <span class="plan-check" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.6 2.6L10 3.2" /></svg></span>
+                  <span data-i18n="setup_f4">覆盖升级自动识别运行实例，保留你的所有配置</span>
+                </li>
+              </ul>
+            </div>
+            <a id="card-setup-btn" class="btn-pill lg" href="https://github.com/SprintzerZz/BlueSnap/releases/download/v0.2.1/BlueSnap-v0.2.1-win64-setup.exe">
+              <span data-i18n="btn_dl_setup">下载 Windows 安装版 (.exe)</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </article>
+        </div>
+
+        <!-- Source & SHA256 Banner -->
+        <div class="source-banner">
+          <div class="source-banner-text">
+            <h3 data-i18n="src_title">想自行编译、核对 SHA256 或贡献新设备协议？</h3>
+            <p data-i18n="src_desc">全部 Rust 源码、GitHub Actions 透明构建日志与 SHA256SUMS 均公开在 MIT 仓库中。</p>
+          </div>
+          <div class="source-banner-actions">
+            <a id="sha-link" class="btn-pill secondary" href="https://github.com/SprintzerZz/BlueSnap/releases/download/v0.2.1/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>
+            <a class="btn-pill" href="https://github.com/SprintzerZz/BlueSnap/releases" target="_blank" rel="noopener">
+              <span data-i18n="btn_all_releases">所有版本</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Accordion -->
+    <section id="faqs" class="faq-section">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="faq_title">常见问题</h2>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item open">
+            <button type="button" class="faq-q" aria-expanded="true">
+              <span data-i18n="q1">首次运行弹出 Windows SmartScreen 安全提示怎么办？</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-a">
+              <div class="faq-a-inner" data-i18n="a1">
+                开源个人项目未购买昂贵的商业 EV 代码签名证书，因此 Windows SmartScreen 首次拦截属于正常现象。所有安装包均由 GitHub Actions 从公开源码直接编译生成并附带 <code>SHA256SUMS.txt</code>，点击弹窗中的「更多信息 → 仍要运行」即可，也可以随时自行 <code>cargo build --release</code> 本地编译。
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-q" aria-expanded="false">
+              <span data-i18n="q2">支持哪些 2.4G 无线鼠标 / 键盘？需要同时开 G HUB 吗？</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-a">
+              <div class="faq-a-inner" data-i18n="a2">
+                完全不需要装 G HUB 或 Options+！BlueSnap 通过原生 Win32 <code>hid.dll</code> 实现了罗技 <strong>HID++ 2.0</strong> 协议（Lightspeed / Unifying / Logi Bolt 接收器全系兼容，覆盖 G304、GPW、G502、MX Master、MX Mechanical 等），同时提供标准 USB HID Battery 兜底，并内置 30 分钟鼠标闲置休眠电量保持。
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-q" aria-expanded="false">
+              <span data-i18n="q3">需要额外安装 Python、Qt 或其他运行库吗？</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-a">
+              <div class="faq-a-inner" data-i18n="a3">
+                不需要。v0.2+ 已全面采用 Rust + Tauri 2 重构，MSVC 编译产物直接静态链接 WebView2Loader，仅需 Windows 10 (2004+) / Windows 11 自带的 Microsoft Edge WebView2 运行时即可直接启动，体积仅 2.1 MB。
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-q" aria-expanded="false">
+              <span data-i18n="q4">为什么我的耳机切换降噪时不会卡顿或报端口冲突？</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-a">
+              <div class="faq-a-inner" data-i18n="a4">
+                BlueSnap 内置常驻复用 <code>RfcommPool</code> 连接池：每台已连接耳机维持单条带独立读线程的 RFCOMM 连接（并对 Bose QC Earbuds 自动启用 Winsock <code>AF_BTH</code> 裸通道 ch8/2），避免反复建连触发 Windows <code>WSAEADDRINUSE</code> 错误。
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-q" aria-expanded="false">
+              <span data-i18n="q5">如何把某个耳机或 2.4G 鼠标固定显示在任务栏圆环电量图标上？</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-a">
+              <div class="faq-a-inner" data-i18n="a5">
+                在主页任意设备卡片右侧点击 <code>···</code> 菜单，选择「设为任务栏电量图标」即可永久锁定目标设备；也可以点击「置顶设备」让常用外设始终排在最前面。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="faq-help">
+          <span data-i18n="faq_more">想反馈 Bug 或提议新增耳机 / 2.4G 外设协议？</span>
+          <a href="https://github.com/SprintzerZz/BlueSnap/issues" target="_blank" rel="noopener" data-i18n="faq_issue">前往 GitHub Issues →</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Bottom Split CTA Box with Vertical Scrolling Wordmarks -->
+    <section class="bottom-cta-section">
+      <div class="container">
+        <div class="bottom-cta-box">
+          <div class="bottom-cta-left">
+            <h2 data-i18n="cta_title">轻到无感，<br />快到一秒连接。</h2>
+            <p data-i18n="cta_desc">
+              用一枚 2.1 MB 的 Rust 原生托盘小工具，替代 Windows 繁琐的蓝牙设置与多个臃肿外设驱动。
+            </p>
+            <div class="bottom-cta-actions">
+              <a id="bottom-download-btn" class="btn-pill lg" href="https://github.com/SprintzerZz/BlueSnap/releases/download/v0.2.1/BlueSnap-v0.2.1-win64-setup.exe">
+                <span data-i18n="cta_btn">立即下载 BlueSnap</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </a>
+              <a class="btn-pill lg secondary" href="https://github.com/SprintzerZz/BlueSnap" target="_blank" rel="noopener">
+                <span>GitHub Star ★</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="vscroll-wrap" aria-hidden="true">
+            <div class="vscroll-track">
+              <div class="vscroll-word">HUAWEI FreeBuds <span class="vscroll-pill">SPP · ANC</span></div>
+              <div class="vscroll-word">Logitech LIGHTSPEED <span class="vscroll-pill">2.4G HID++</span></div>
+              <div class="vscroll-word">BOSE QuietComfort <span class="vscroll-pill">BMAP ch8</span></div>
+              <div class="vscroll-word">SONY 1000X <span class="vscroll-pill">MDR v2</span></div>
+              <div class="vscroll-word">Apple AirPods <span class="vscroll-pill">Continuity</span></div>
+              <div class="vscroll-word">Galaxy Buds <span class="vscroll-pill">SPP · ANC</span></div>
+              <!-- Duplicate for seamless vertical loop -->
+              <div class="vscroll-word">HUAWEI FreeBuds <span class="vscroll-pill">SPP · ANC</span></div>
+              <div class="vscroll-word">Logitech LIGHTSPEED <span class="vscroll-pill">2.4G HID++</span></div>
+              <div class="vscroll-word">BOSE QuietComfort <span class="vscroll-pill">BMAP ch8</span></div>
+              <div class="vscroll-word">SONY 1000X <span class="vscroll-pill">MDR v2</span></div>
+              <div class="vscroll-word">Apple AirPods <span class="vscroll-pill">Continuity</span></div>
+              <div class="vscroll-word">Galaxy Buds <span class="vscroll-pill">SPP · ANC</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Single-Row Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <a class="brand" href="#">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4-10 10" /></svg>
+          </span>
+          <span>BlueSnap</span>
+        </a>
+        <span class="footer-copy">MIT License © 2026 SprintzerZz</span>
+      </div>
+
+      <div class="footer-right">
+        <a href="#features" data-i18n="nav_features">核心特性</a>
+        <a href="#protocols" data-i18n="nav_protocols">支持设备</a>
+        <a href="#faqs" data-i18n="nav_faq">常见问题</a>
+        <a href="https://github.com/SprintzerZz/BlueSnap" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn-pill" href="#download">
+          <span data-i18n="nav_cta">免费下载</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./site.js"></script>
+</body>
+</html>
