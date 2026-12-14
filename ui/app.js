@@ -533,6 +533,7 @@ function buildPairedListRow(dev) {
 
 function renderPairedPage() {
   const scroll = document.getElementById("paired-scroll");
+  const prevTop = scroll.scrollTop;
   scroll.innerHTML = "";
 
   const filtered = state.devices.filter((d) => matchesSearch(d.name, d.formatted_mac));
@@ -588,6 +589,7 @@ function renderPairedPage() {
     sec.appendChild(box);
     scroll.appendChild(sec);
   }
+  scroll.scrollTop = prevTop;
 }
 
 function signalBarCount(rssi) {
@@ -600,6 +602,7 @@ function signalBarCount(rssi) {
 
 function renderScanPage() {
   const scroll = document.getElementById("scan-scroll");
+  const prevTop = scroll.scrollTop;
   scroll.innerHTML = "";
 
   const hideUnnamed = Boolean(state.config.hide_unnamed_scan);
@@ -620,7 +623,7 @@ function renderScanPage() {
   const box = document.createElement("div");
   box.className = "unified-list";
 
-  for (const cand of visible.slice(0, 40)) {
+  for (const cand of visible.slice(0, 120)) {
     const row = document.createElement("div");
     row.className = "list-row";
 
@@ -672,6 +675,7 @@ function renderScanPage() {
   }
 
   scroll.appendChild(box);
+  scroll.scrollTop = prevTop;
 }
 
 function openDeviceMenu(event, dev, isPinned, isTrayTarget) {

@@ -630,6 +630,10 @@ html, body {
   gap: 14px;
 }
 
+.canvas-scroll > * {
+  flex-shrink: 0;
+}
+
 .canvas-scroll::-webkit-scrollbar {
   width: 5px;
 }
@@ -928,6 +932,7 @@ html, body {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
 }
 
 .list-row {
