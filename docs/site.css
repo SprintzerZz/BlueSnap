@@ -373,10 +373,8 @@ img {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 14px;
   margin-bottom: 10px;
-  padding: 0 92px 0 4px;
-  flex-wrap: wrap;
+  padding: 0 4px;
 }
 
 .stage-tabs {
@@ -582,8 +580,8 @@ img {
 
 .ticket-backplate {
   position: absolute;
-  inset: 9px 0 0 0;
-  border-radius: var(--radius-card);
+  inset: 8px 0 0 0;
+  border-radius: 24px;
   background: var(--backplate);
   border: var(--border);
   z-index: 0;
@@ -597,24 +595,29 @@ img {
   position: relative;
   z-index: 1;
   height: 100%;
-  min-height: 164px;
-  border-radius: var(--radius-card);
+  min-height: 118px;
+  border-radius: 24px;
   border: var(--border);
   background: var(--white);
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: space-between;
   overflow: hidden;
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease;
 }
 
 .ticket-wrap:hover .ticket-card {
-  transform: translateY(-7px);
+  transform: translateY(-6px);
   background: var(--card-hover);
 }
 
 .ticket-body {
-  padding: 22px 24px 24px;
+  padding: 20px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  height: 100%;
 }
 
 .ticket-icon-row {
@@ -622,7 +625,6 @@ img {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 14px;
 }
 
 .ticket-badge {
@@ -680,6 +682,51 @@ img {
 /* ---------------- Tier-2 Protocols Section ---------------- */
 .protocols-section {
   padding: 36px 0 80px;
+}
+
+.proto-group + .proto-group {
+  margin-top: 40px;
+}
+
+.proto-group-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.proto-group-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  border-radius: var(--radius-pill);
+  border: var(--border);
+  background: var(--peach);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+.proto-group-pill svg {
+  width: 16px;
+  height: 16px;
+  stroke: var(--ink);
+  fill: none;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.proto-group-line {
+  flex: 1;
+  height: 2px;
+  background: repeating-linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.25) 0 6px,
+    transparent 6px 12px
+  );
 }
 
 /* ---------------- Download Comparison Section (#download) ---------------- */

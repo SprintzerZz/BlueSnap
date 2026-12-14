@@ -36,18 +36,17 @@ const I18N = {
     feat_cta: "立即免费下载 BlueSnap",
     proto_title: "主流耳机与 2.4G 外设，<br />原生协议全支持",
     proto_sub: "不装臃肿的厂商大套件，一套 2.1 MB 原生 Rust 协议栈统一接管电量与降噪。",
+    grp_audio: "蓝牙耳机与 TWS",
+    grp_periph: "2.4G 与蓝牙键鼠外设",
     p1_title: "华为 / 荣耀 FreeBuds",
-    p1_desc: "左/右耳/盒电量，自动适配降噪、通透与关闭。",
     p2_title: "Bose QC / NC / Ultra",
-    p2_desc: "含 Winsock ch8 通道，支持电量与降噪 / 通透。",
     p3_title: "索尼 WH / WF-1000X",
-    p3_desc: "MDR v1/v2 电量读取与降噪 / 环境声切换。",
     p4_title: "Apple AirPods & Beats",
-    p4_desc: "免连接被动解析 AirPods 与 Beats 分耳/盒电量。",
-    p5_title: "罗技 2.4G 鼠键全系",
-    p5_desc: "Lightspeed / Unifying / Bolt 免驱实时电量。",
-    p6_title: "三星 · Soundcore · 小米",
-    p6_desc: "Galaxy Buds / Fast Pair 及通用 PnP / GATT 兜底。",
+    p5_title: "三星 Galaxy Buds",
+    p6_title: "Soundcore · 小米 · Pixel",
+    p7_title: "罗技 Lightspeed / Unifying / Bolt",
+    p8_title: "蓝牙键鼠与游戏手柄",
+    p9_title: "标准 BLE / 2.4G 通用外设",
     dl_title: "完全免费开源，开箱即用",
     dl_hand: "⚡ Rust + Tauri 2 原生编译 · 告别 27 MB 臃肿运行时 ⚡",
     plan_port_kicker: "Portable ZIP",
@@ -122,18 +121,17 @@ const I18N = {
     proto_title: "Native protocols for your gear, zero bloat.",
     proto_sub:
       "Replace multiple heavy vendor suites with one 2.1 MB Rust binary covering headphones, earbuds, and 2.4GHz peripherals.",
+    grp_audio: "Headphones & TWS",
+    grp_periph: "2.4G & Bluetooth Peripherals",
     p1_title: "Huawei / Honor FreeBuds",
-    p1_desc: "L/R/Case battery & auto-adapted ANC modes.",
     p2_title: "Bose QC / NC / Ultra",
-    p2_desc: "Battery & ANC/Aware over BMAP + Winsock ch8.",
     p3_title: "Sony WH / WF-1000X",
-    p3_desc: "MDR v1/v2 battery & ANC / Ambient toggles.",
     p4_title: "Apple AirPods & Beats",
-    p4_desc: "Zero-connection BLE Continuity battery readouts.",
-    p5_title: "Logitech 2.4GHz Peripherals",
-    p5_desc: "Driverless Lightspeed, Unifying & Bolt battery.",
-    p6_title: "Samsung · Soundcore · Xiaomi",
-    p6_desc: "Galaxy Buds, Fast Pair & universal PnP/GATT.",
+    p5_title: "Samsung Galaxy Buds",
+    p6_title: "Soundcore · Xiaomi · Pixel",
+    p7_title: "Logitech Lightspeed / Bolt",
+    p8_title: "Bluetooth Mice & Keyboards",
+    p9_title: "Standard BLE / 2.4G HID",
     dl_title: "Free, open-source, ready in seconds.",
     dl_hand: "⚡ Native Rust + Tauri 2 build · 12× smaller than Python ⚡",
     plan_port_kicker: "Portable ZIP",
@@ -189,26 +187,29 @@ let latestRelease = { ...RELEASE_FALLBACK };
 
 function applyReleaseUI() {
   const r = latestRelease;
-  const verText = `BlueSnap ${r.tag}`;
-  const metaText = `Windows 10 / 11 x64 · ${r.setupSize} Setup`;
-  document.getElementById("hero-version").textContent = verText;
-  document.getElementById("hero-meta").textContent = metaText;
-  document.getElementById("hero-download-btn").href = r.setupUrl;
-  document.getElementById("hero-portable-link").href = r.portableUrl;
-  document.getElementById("card-portable-btn").href = r.portableUrl;
-  document.getElementById("card-setup-btn").href = r.setupUrl;
-  document.getElementById("bottom-download-btn").href = r.setupUrl;
-  document.getElementById("sha-link").href = r.shaUrl;
-  document.getElementById("portable-size").textContent = r.portableSize;
-  document.getElementById("setup-size").textContent = r.setupSize;
-  document.getElementById("portable-ver").textContent = `${r.tag} · x64`;
-  document.getElementById("setup-ver").textContent = `${r.tag} · x64`;
+  const setText = (id, txt) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = txt;
+  };
+  const setHref = (id, url) => {
+    const el = document.getElementById(id);
+    if (el) el.href = url;
+  };
 
-  const portLink = document.getElementById("hero-portable-link");
-  portLink.textContent =
+  setText("hero-version", `BlueSnap ${r.tag}`);
+  setText("hero-meta", `Windows 10 / 11 x64 · ${r.setupSize} Setup`);
+  setHref("nav-download-btn", r.setupUrl);
+  setHref("hero-download-btn", r.setupUrl);
+  setHref("hero-portable-link", r.portableUrl);
+  setHref("bottom-download-btn", r.setupUrl);
+  setHref("footer-download-btn", r.setupUrl);
+
+  setText(
+    "hero-portable-link",
     currentLang === "zh"
       ? `绿色便携版 (.zip · ${r.portableSize})`
-      : `Portable ZIP (${r.portableSize})`;
+      : `Portable ZIP (${r.portableSize})`
+  );
 }
 
 function applyLang(lang) {
