@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/preview.png" alt="BlueSnap Home Workspace" width="49%"/>
+  <img src="docs/preview-home.png" alt="BlueSnap Home Workspace" width="49%"/>
   <img src="docs/preview-settings.png" alt="BlueSnap Appearance & Accent Settings" width="49%"/>
 </p>
 
