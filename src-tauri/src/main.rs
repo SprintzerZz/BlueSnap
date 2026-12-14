@@ -22,12 +22,23 @@ fn acquire_single_instance_mutex() -> Option<HANDLE> {
 fn run_self_test() -> i32 {
     let bats = bluesnap_lib::core::win32_bt::read_pnp_batteries();
     let classic = bluesnap_lib::core::win32_bt::enum_win32_classic_devices(false);
+    let hid24g = bluesnap_lib::core::hid_24g::probe_24g_devices();
     println!(
-        "BlueSnap {} (Rust) self-test OK (pnp={}, classic={})",
+        "BlueSnap {} (Rust) self-test OK (pnp={}, classic={}, hid24g={})",
         env!("CARGO_PKG_VERSION"),
         bats.len(),
-        classic.len()
+        classic.len(),
+        hid24g.len()
     );
+    for d in &hid24g {
+        let lvl = d
+            .battery
+            .as_ref()
+            .and_then(|b| b.primary_level())
+            .map(|v| format!("{}%", v))
+            .unwrap_or_else(|| "?".to_string());
+        println!("  [2.4G] {} ({}) -> {}", d.name, d.formatted_mac, lvl);
+    }
     0
 }
 

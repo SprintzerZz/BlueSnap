@@ -3,6 +3,7 @@
 use crate::config::{build_startup_command, BlueSnapConfig, ConfigStore};
 use crate::core::battery::BatteryMonitor;
 use crate::core::connector::BluetoothConnector;
+use crate::core::hid_24g::probe_24g_devices;
 use crate::core::vendors::VendorTelemetry;
 use crate::core::win32_bt::apply_dwm_window_chrome;
 use crate::core::winrt_bt::{
@@ -285,7 +286,12 @@ impl BlueSnapService {
     }
 
     pub async fn refresh_devices(&self, allow_gatt: bool) {
-        let (radio, paired) = tokio::join!(get_bluetooth_radio_on(), fetch_paired_devices());
+        let (radio, paired, hid24g_res) = tokio::join!(
+            get_bluetooth_radio_on(),
+            fetch_paired_devices(),
+            tokio::task::spawn_blocking(probe_24g_devices)
+        );
+        let hid24g = hid24g_res.unwrap_or_default();
         let (batteries, telemetries) = self
             .battery_monitor
             .refresh_all(&paired, allow_gatt, true)
@@ -303,31 +309,69 @@ impl BlueSnapService {
             Self::apply_telemetry(&mut dev, batteries.get(&addr), telemetries.get(&addr));
             new_map.insert(addr, dev);
         }
+        for dev in hid24g {
+            new_map.insert(dev.address.clone(), dev);
+        }
         *self.devices.lock().await = new_map;
         self.emit_snapshot().await;
     }
 
     pub async fn refresh_batteries(&self) {
-        let current: Vec<BluetoothDeviceInfo> =
-            self.devices.lock().await.values().cloned().collect();
-        if current.is_empty() {
-            return;
-        }
-        let (batteries, telemetries) = self
-            .battery_monitor
-            .refresh_all(&current, true, true)
-            .await;
+        let current_bt: Vec<BluetoothDeviceInfo> = self
+            .devices
+            .lock()
+            .await
+            .values()
+            .filter(|d| !d.is_24g())
+            .cloned()
+            .collect();
+
+        let (bt_res, hid24g_res) = tokio::join!(
+            async {
+                if current_bt.is_empty() {
+                    (HashMap::new(), HashMap::new())
+                } else {
+                    self.battery_monitor
+                        .refresh_all(&current_bt, true, true)
+                        .await
+                }
+            },
+            tokio::task::spawn_blocking(probe_24g_devices)
+        );
+        let (batteries, telemetries) = bt_res;
+        let hid24g = hid24g_res.unwrap_or_default();
 
         let mut changed = false;
         {
             let mut map = self.devices.lock().await;
             for (mac, dev) in map.iter_mut() {
+                if dev.is_24g() {
+                    continue;
+                }
                 let bat = batteries.get(mac);
                 let tel = telemetries.get(mac);
                 if bat.is_some() || tel.is_some() {
                     Self::apply_telemetry(dev, bat, tel);
                     changed = true;
                 }
+            }
+
+            let new_24g_ids: HashSet<String> = hid24g.iter().map(|d| d.address.clone()).collect();
+            let prev_len = map.len();
+            map.retain(|_, d| !d.is_24g() || new_24g_ids.contains(&d.address));
+            if map.len() != prev_len {
+                changed = true;
+            }
+            for dev in hid24g {
+                let prev_bat = map
+                    .get(&dev.address)
+                    .and_then(|d| d.battery.as_ref())
+                    .map(|b| (b.level, b.is_charging));
+                let next_bat = dev.battery.as_ref().map(|b| (b.level, b.is_charging));
+                if !map.contains_key(&dev.address) || prev_bat != next_bat {
+                    changed = true;
+                }
+                map.insert(dev.address.clone(), dev);
             }
         }
         if changed {
@@ -362,6 +406,9 @@ impl BlueSnapService {
                 None => return,
             }
         };
+        if dev.is_24g() {
+            return;
+        }
         {
             let mut busy = self.busy_macs.lock().await;
             if busy.contains_key(&norm) {
@@ -492,6 +539,9 @@ impl BlueSnapService {
                 None => return,
             }
         };
+        if dev.is_24g() {
+            return;
+        }
         self.battery_monitor.vendors.close_device(&norm).await;
         let (ok, msg) = unpair_device(dev.clone()).await;
         self.emit_status(format!("{}: {}", dev.name, msg), !ok);

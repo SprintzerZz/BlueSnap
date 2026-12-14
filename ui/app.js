@@ -372,12 +372,15 @@ function buildDriveCard(dev, spanWide) {
   });
   actions.appendChild(moreBtn);
 
-  const discBtn = document.createElement("button");
-  discBtn.type = "button";
-  discBtn.className = "pill-btn secondary";
-  discBtn.textContent = t("btn_disconnect");
-  discBtn.addEventListener("click", () => invoke("toggle_connection", { address: dev.address }));
-  actions.appendChild(discBtn);
+  const is24g = dev.protocol === "hid_24g";
+  if (!is24g) {
+    const discBtn = document.createElement("button");
+    discBtn.type = "button";
+    discBtn.className = "pill-btn secondary";
+    discBtn.textContent = t("btn_disconnect");
+    discBtn.addEventListener("click", () => invoke("toggle_connection", { address: dev.address }));
+    actions.appendChild(discBtn);
+  }
 
   top.appendChild(actions);
   card.appendChild(top);
@@ -424,7 +427,7 @@ function buildDriveCard(dev, spanWide) {
       </div>
       <div class="drive-meter-caption">
         <span>${t("battery_tip", { text: `${lvl}%` })}${dev.battery.is_charging ? ` · ${t("charging")}` : ""}</span>
-        <span>${dev.formatted_mac.slice(-5)}</span>
+        <span>${escapeHtml(is24g ? dev.formatted_mac : dev.formatted_mac.slice(-5))}</span>
       </div>
     `;
     card.appendChild(meter);
@@ -694,11 +697,13 @@ function openDeviceMenu(event, dev, isPinned, isTrayTarget) {
     invoke("set_tray_target", { address: isTrayTarget ? "" : dev.address })
   );
 
-  const sep = document.createElement("div");
-  sep.className = "ctx-sep";
-  menu.appendChild(sep);
+  if (dev.protocol !== "hid_24g") {
+    const sep = document.createElement("div");
+    sep.className = "ctx-sep";
+    menu.appendChild(sep);
 
-  addItem(t("menu_unpair"), () => invoke("unpair_device_cmd", { address: dev.address }), true);
+    addItem(t("menu_unpair"), () => invoke("unpair_device_cmd", { address: dev.address }), true);
+  }
 
   menu.classList.remove("hidden");
   const mw = menu.offsetWidth || 184;

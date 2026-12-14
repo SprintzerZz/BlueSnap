@@ -54,6 +54,7 @@ pub enum DeviceProtocol {
     Classic,
     Ble,
     Dual,
+    Hid24g,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
@@ -101,6 +102,7 @@ pub enum BatterySource {
     Gatt,
     Adv,
     VendorSpp,
+    Hid24g,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -233,6 +235,10 @@ impl BluetoothDeviceInfo {
 
     pub fn is_connected(&self) -> bool {
         self.state == ConnectionState::Connected
+    }
+
+    pub fn is_24g(&self) -> bool {
+        self.protocol == DeviceProtocol::Hid24g
     }
 }
 

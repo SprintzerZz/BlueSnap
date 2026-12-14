@@ -734,6 +734,7 @@ pub fn deduplicate_scan_results(
                     let proto_rank = match c.protocol {
                         DeviceProtocol::Classic | DeviceProtocol::Dual => 2,
                         DeviceProtocol::Ble => 1,
+                        DeviceProtocol::Hid24g => 0,
                     };
                     let fresh_rank = if proto_rank == 2 || (newest_ts - c.last_seen) <= 4.0 {
                         1

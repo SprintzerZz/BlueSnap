@@ -335,13 +335,12 @@ pub fn build_tray_menu(
             } else {
                 format!("{}{} ({})", dot, d.name, bat)
             };
-            let item = MenuItem::with_id(
-                app,
-                format!("dev:{}", d.address),
-                title,
-                true,
-                None::<&str>,
-            )?;
+            let item_id = if d.is_24g() {
+                "show".to_string()
+            } else {
+                format!("dev:{}", d.address)
+            };
+            let item = MenuItem::with_id(app, item_id, title, true, None::<&str>)?;
             menu.append(&item)?;
         }
         menu.append(&PredefinedMenuItem::separator(app)?)?;
