@@ -554,9 +554,16 @@ function renderPairedPage() {
 
     const grid = document.createElement("div");
     grid.className = "drive-grid";
-    const singleCompact = connected.length === 1;
+    const isNaturallyWide = (d) =>
+      (d.supports_anc && d.supported_anc_modes && d.supported_anc_modes.length > 0) ||
+      hasTwsDetail(d.battery);
+    const compactDevices = connected.filter((d) => !isNaturallyWide(d));
+    const orphanAddr =
+      compactDevices.length % 2 === 1
+        ? compactDevices[compactDevices.length - 1].address
+        : null;
     for (const d of connected) {
-      grid.appendChild(buildDriveCard(d, singleCompact));
+      grid.appendChild(buildDriveCard(d, d.address === orphanAddr));
     }
     sec.appendChild(grid);
     scroll.appendChild(sec);

@@ -16,7 +16,8 @@
 </p>
 
 <p align="center">
-  <img src="docs/preview.png" alt="BlueSnap Preview" width="420"/>
+  <img src="docs/preview.png" alt="BlueSnap 主页工作区预览" width="49%"/>
+  <img src="docs/preview-settings.png" alt="BlueSnap 主题与强调色设置预览" width="49%"/>
 </p>
 
 ---
