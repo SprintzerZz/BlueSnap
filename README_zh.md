@@ -38,8 +38,9 @@ Windows 原生蓝牙在日常使用中长期存在几个高频痛点：
   - 扫描页并行监听 Active BLE 广播与 Classic/BLE AEP，按 RSSI 信号强度流式排序，一键过滤无名干扰广播并直接配对。
 - **Core Audio 内核流（KS）一键秒连**
   - 通过 `IMMDeviceEnumerator` → `IDeviceTopology` → `IKsControl` 直发 `KSPROPSETID_BtAudio`（`KSPROPERTY_ONESHOT_RECONNECT` / `DISCONNECT`），免进系统设置、不破坏服务绑定；连接后自动通过 `IPolicyConfig` 切换 Windows 默认播放设备。
-- **四层融合精准电量 + 任务栏圆环电量图标**
-  - 优先级融合：**厂商 RFCOMM 原生协议** → **BLE 厂商广播后台被动监听** → **Win32 SetupAPI `DEVPKEY_Bluetooth_Battery`（~15ms）** → **WinRT BLE GATT `0x180F`（指数退避）**。
+- **四层融合蓝牙电量 + 2.4GHz USB HID 无线外设监测 + 任务栏圆环电量图标**
+  - 蓝牙优先级融合：**厂商 RFCOMM 原生协议** → **BLE 厂商广播后台被动监听** → **Win32 SetupAPI `DEVPKEY_Bluetooth_Battery`（~15ms）** → **WinRT BLE GATT `0x180F`（指数退避）**。
+  - **原生 2.4GHz USB HID 电量监控**：纯 Win32 `hid.dll` 免驱直读 **Logitech HID++ 2.0**（Lightspeed / Unifying / Bolt 全系鼠标键盘，兼容 `UnifiedBattery 0x1004`、`BatteryStatus 0x1000` 与 `BatteryVoltage 0x1001` 电压曲线），支持 30 分钟休眠电量缓存与 **标准 USB HID Battery** 通用兜底。
   - 任务栏托盘实时绘制高分圆环进度条 + 精确数字电量，支持低电量桌面提醒与 `WM_POWERBROADCAST` 休眠唤醒自动刷新。
 - **常驻复用 RFCOMM 长连接池（`RfcommPool`）**
   - 每台已连耳机维护 1 条常驻 RFCOMM 连接（WinRT `StreamSocket` + 针对 Bose QC Earbuds 的原生 Winsock `AF_BTH` 裸通道兜底），彻底避免高频轮询或连续切换降噪时的 `WSAEADDRINUSE` 端口占用与超时断连。
@@ -60,13 +61,14 @@ Windows 原生蓝牙在日常使用中长期存在几个高频痛点：
 | **三星 Samsung**（Galaxy Buds / Buds+ / Live / Pro / Buds2 / FE / Buds3） | WinRT RFCOMM SPP (`0xFD..0xDD` + CRC16) | 左/右耳/充电盒独立电量、**一键切换降噪 / 环境音 / 关闭** |
 | **Anker Soundcore**（Q30/Q35/Q45, Space One, Liberty, Life P3） | WinRT RFCOMM SPP (`0x08 0xEE`) | 实时电量与 **一键切换降噪 / 通透 / 正常** |
 | **Google Fast Pair / 小米**（Pixel Buds, Nothing, JBL, OnePlus, Redmi） | BLE Service Data `0xFE2C` / 广播 `0x038F` | 免连接后台解析左/右耳/充电盒电量与充电状态 |
-| **通用蓝牙外设**（罗技键鼠、机械键盘、手柄、普通蓝牙耳机） | Win32 `DEVPKEY_Bluetooth_Battery` + BLE GATT `0x180F` | 毫秒级 PnP 电量读取 + BLE GATT 实时兜底 |
+| **罗技 2.4GHz 无线外设**（Lightspeed / Unifying / Bolt：G304, GPW, G502, MX Master, MX Mechanical 等） | 原生 Win32 USB HID (`HID++ 2.0`, `UsagePage 0xFF00`) | 免装 G HUB / Options+ 实时读取精确电量与充电状态（`0x1004`/`0x1000`/`0x1001`），支持 30 分钟休眠电量保持 |
+| **通用蓝牙 & 标准 2.4G HID 外设**（键鼠、手柄、普通蓝牙耳机） | Win32 `DEVPKEY_Bluetooth_Battery` + BLE GATT `0x180F` + USB HID Battery | 毫秒级 PnP 电量读取 + BLE GATT 与标准 USB HID Battery 兜底 |
 
 ---
 
 ## 快速开始
 
-### 方式一：直接下载安装包（推荐，约 5 MB 原生 Rust 可执行文件）
+### 方式一：直接下载安装包（推荐，约 2.1 MB 原生 Rust 便携包）
 
 前往 **[GitHub Releases](https://github.com/SprintzerZz/BlueSnap/releases/latest)** 下载最新版 Windows 10/11 64 位安装包：
 
@@ -100,6 +102,7 @@ cargo build --release
 BlueSnap v0.2+ 采用原生 Rust（`windows 0.58` + `Tauri 2`）与零构建前端编写，以下开源项目为本项目的 Windows 底层机制、蓝牙私有协议与界面设计提供了宝贵参考：
 
 - [Arke](https://github.com/Koimsurai/Arke) — 双栏工作区布局、明暗层级、主题缩略图与强调色设计灵感
+- [Solaar](https://github.com/pwr-Solaar/Solaar) & [libratbag](https://github.com/libratbag/libratbag) — 罗技 HID++ 2.0（`0x1000`/`0x1001`/`0x1004`）协议与锂电电压曲线参考
 
 - [ToothTray](https://github.com/m2jean/ToothTray) & [BTAudioSysTrayTool](https://github.com/jeremyleff/BTAudioSysTrayTool) — Core Audio `KSPROPSETID_BtAudio` 快速连接机制
 - [OpenFreebuds](https://github.com/melianmiko/OpenFreebuds) — Huawei FreeBuds RFCOMM SPP 协议规范

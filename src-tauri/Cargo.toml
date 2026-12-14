@@ -1,6 +1,6 @@
 [package]
 name = "bluesnap"
-version = "0.2.0"
+version = "0.2.1"
 description = "Fast Windows 10/11 Bluetooth tray flyout with multi-protocol battery monitor & native TWS ANC control"
 authors = ["SprintzerZz"]
 edition = "2021"

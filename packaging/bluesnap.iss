@@ -1,8 +1,8 @@
 ; Inno Setup 6 installer script for BlueSnap (Windows 10/11 x64)
-; Build via: iscc /DAppVersion=0.2.0 packaging\bluesnap.iss
+; Build via: iscc /DAppVersion=0.2.1 packaging\bluesnap.iss
 
 #ifndef AppVersion
-  #define AppVersion "0.2.0"
+  #define AppVersion "0.2.1"
 #endif
 
 #define AppName "BlueSnap"

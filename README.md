@@ -39,8 +39,9 @@ Windows' built-in Bluetooth experience suffers from several daily frustrations:
 - **One-Click Core Audio Kernel Streaming (KS) Connect**
   - Walks `IMMDeviceEnumerator` → `IDeviceTopology` → `IKsControl` to send `KSPROPSETID_BtAudio` (`KSPROPERTY_ONESHOT_RECONNECT` / `DISCONNECT`) straight to the Bluetooth audio driver—no Settings menus and no broken service bindings.
   - Automatically switches the Windows default playback endpoint via `IPolicyConfig` once the audio device connects.
-- **4-Layer Battery Fusion + Dynamic Taskbar Ring Icon**
-  - Priority fusion across: **Native Vendor RFCOMM Protocols** → **Passive BLE Vendor Advertisements** → **Win32 SetupAPI `DEVPKEY_Bluetooth_Battery` (~15ms)** → **WinRT BLE GATT `0x180F` (exponential backoff)**.
+- **4-Layer Bluetooth Battery Fusion + 2.4GHz USB HID Monitor + Dynamic Taskbar Ring Icon**
+  - Bluetooth priority fusion across: **Native Vendor RFCOMM Protocols** → **Passive BLE Vendor Advertisements** → **Win32 SetupAPI `DEVPKEY_Bluetooth_Battery` (~15ms)** → **WinRT BLE GATT `0x180F` (exponential backoff)**.
+  - **Native 2.4GHz USB HID Monitoring**: Zero-driver Win32 HID battery monitor supporting **Logitech HID++ 2.0** (Lightspeed / Unifying / Bolt mice & keyboards via `UnifiedBattery 0x1004`, `BatteryStatus 0x1000`, `BatteryVoltage 0x1001`) with 30-minute idle-sleep battery persistence + **Standard USB HID Battery** fallback.
   - Renders a crisp high-DPI circular progress gauge + numeric percentage directly on the Windows taskbar icon, with low-battery desktop notifications and `WM_POWERBROADCAST` wake-from-sleep auto-refresh.
 - **Persistent RFCOMM Connection Pool (`RfcommPool`)**
   - Maintains a single reusable RFCOMM connection per connected headset (WinRT `StreamSocket` + native Winsock `AF_BTH` raw channel fallback for Bose QC Earbuds) with a dedicated background reader, eliminating `WSAEADDRINUSE` port contention during rapid ANC toggles or periodic polling.
@@ -61,13 +62,14 @@ Windows' built-in Bluetooth experience suffers from several daily frustrations:
 | **Samsung** (Galaxy Buds / Buds+ / Live / Pro / Buds2 / FE / Buds3) | WinRT RFCOMM SPP (`0xFD..0xDD` + CRC16) | Left / Right / Case battery, **one-click ANC / Ambient / Off** |
 | **Anker Soundcore** (Q30/Q35/Q45, Space One, Liberty, Life P3) | WinRT RFCOMM SPP (`0x08 0xEE`) | Battery level & **one-click ANC / Transparency / Normal** |
 | **Google Fast Pair / Xiaomi** (Pixel Buds, Nothing, JBL, OnePlus, Redmi) | BLE Service Data `0xFE2C` / Adv `0x038F` | Passive zero-connection Left / Right / Case battery & charging status |
-| **General Bluetooth Peripherals** (Logitech mice, keyboards, controllers) | Win32 `DEVPKEY_Bluetooth_Battery` + BLE GATT `0x180F` | Sub-20ms native PnP battery reading + live BLE GATT fallback |
+| **Logitech 2.4GHz Peripherals** (Lightspeed / Unifying / Bolt: G304, GPW, G502, MX Master, MX Mechanical) | Native Win32 USB HID (`HID++ 2.0`, `UsagePage 0xFF00`) | Zero-driver live battery % & charging status (`0x1004`/`0x1000`/`0x1001`), auto device type detection, 30-min idle sleep cache |
+| **General Bluetooth & Standard 2.4G HID Peripherals** (mice, keyboards, controllers) | Win32 `DEVPKEY_Bluetooth_Battery` + BLE GATT `0x180F` + USB HID Battery | Sub-20ms native PnP battery reading + BLE GATT & standard USB HID Battery fallback |
 
 ---
 
 ## Quick Start
 
-### Option A: Download Prebuilt Binary (Recommended, ~5 MB Native Exe)
+### Option A: Download Prebuilt Binary (Recommended, ~2.1 MB Portable ZIP)
 
 Download the latest Windows 10/11 x64 release from **[GitHub Releases](https://github.com/SprintzerZz/BlueSnap/releases/latest)**:
 
@@ -101,6 +103,7 @@ You can also run `.\scripts\build_release.ps1` from the repository root to packa
 BlueSnap v0.2+ is written natively in Rust (`windows 0.58` + `Tauri 2`) with a zero-bundler HTML/CSS/JS frontend. Its Windows API architecture, vendor wire codecs, and visual craft were informed by the following open-source projects:
 
 - [Arke](https://github.com/Koimsurai/Arke) — Two-column desktop workspace layout, surface hierarchy, theme preview cards, and accent palette inspiration
+- [Solaar](https://github.com/pwr-Solaar/Solaar) & [libratbag](https://github.com/libratbag/libratbag) — Logitech HID++ 2.0 (`0x1000`/`0x1001`/`0x1004`) protocol & voltage curve reference
 
 - [ToothTray](https://github.com/m2jean/ToothTray) & [BTAudioSysTrayTool](https://github.com/jeremyleff/BTAudioSysTrayTool) — Core Audio `KSPROPSETID_BtAudio` fast connect/disconnect
 - [OpenFreebuds](https://github.com/melianmiko/OpenFreebuds) — Huawei FreeBuds RFCOMM SPP protocol specification

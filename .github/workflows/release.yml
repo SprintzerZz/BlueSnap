@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag (e.g. v0.2.0)"
+        description: "Release tag (e.g. v0.2.1)"
         required: true
-        default: "v0.2.0"
+        default: "v0.2.1"
 
 permissions:
   contents: write
@@ -85,22 +85,21 @@ jobs:
           $tag = "${{ steps.meta.outputs.tag }}"
           $ver = "${{ steps.meta.outputs.version }}"
           $notes = @"
-          ## BlueSnap $tag — Native Rust + Tauri 2 Rewrite & Arke UI (Windows 10 / 11 x64)
+          ## BlueSnap $tag — Bluetooth & 2.4GHz USB HID Tray Monitor (Windows 10 / 11 x64)
 
           ### Downloads / 下载方式
           - **Installer / 安装版（推荐）**: ``BlueSnap-v$ver-win64-setup.exe`` — Includes Start Menu shortcut, optional silent Windows startup, and clean uninstaller.
-          - **Portable / 绿色便携版**: ``BlueSnap-v$ver-win64-portable.zip`` — Single standalone native ``BlueSnap.exe`` (~5 MB, zero Python/Qt runtime required).
+          - **Portable / 绿色便携版**: ``BlueSnap-v$ver-win64-portable.zip`` — Single standalone native ``BlueSnap.exe`` (~2.1 MB ZIP, zero Python/Qt runtime required).
           - **Checksums / 校验值**: ``SHA256SUMS.txt``
 
           > **System Requirement / 运行环境**: Windows 10 (2004+) / Windows 11 with Microsoft Edge WebView2 Runtime (pre-installed on Windows 11 and modern Windows 10).
           > **Windows SmartScreen Notice / 首次运行提示**: Because this open-source build is not signed with a paid commercial code-signing certificate, Windows SmartScreen may show a warning on first launch. Click **More info → Run anyway** (更多信息 → 仍要运行).
 
           ### What's New in $tag / 本次更新亮点
-          - **Full Rust + Tauri 2 Rewrite**: Replaced Python/PySide6 (~27 MB bundle) with a native Rust backend (``windows 0.58`` + ``tokio`` + ``Tauri 2``), shrinking the portable binary to ~5–6 MB with faster cold start and lower memory usage.
-          - **Arke-Inspired Two-Column Workspace UI**: Redesigned flyout (``660×520``) featuring a top search bar (``Ctrl+F``), left navigation sidebar with active device quick-list, elevated rounded content canvas, Drive-style connected cards with TWS battery bars & inline ANC strip, and unified grouped lists.
-          - **Visual Theme Cards & 10 Accent Colors**: Live switching across Light / Dark / System preview thumbnails and 10 accent color presets with subtle ``color-mix`` frame tinting.
-          - **Borderless Win11 DWM Chrome & Zero Console Flash**: Eliminated frameless white borders via pure ``WS_POPUP`` + ``DwmSetWindowAttribute``, and switched Windows Bluetooth Settings launch to native Win32 ``ShellExecuteW`` (no ``cmd.exe`` popup).
-          - **Full Multi-Protocol Support Preserved**: Core Audio ``KSPROPSETID_BtAudio`` instant connect + default audio output switching, 4-layer battery fusion, persistent ``RfcommPool`` (incl. Winsock ``AF_BTH`` ch8/2 for Bose QC Earbuds), and native ANC for Huawei, Bose, Sony, Apple/Beats, Samsung, Soundcore, Fast Pair, and Xiaomi.
+          - **Native 2.4GHz USB HID Wireless Peripheral Monitoring**: Zero-driver Win32 HID battery monitor supporting **Logitech HID++ 2.0** (Lightspeed / Unifying / Bolt mice & keyboards via ``UnifiedBattery 0x1004``, ``BatteryStatus 0x1000``, and ``BatteryVoltage 0x1001``) with 30-minute idle-sleep battery persistence and **Standard USB HID Battery** fallback.
+          - **Arke-Inspired Two-Column Workspace UI**: Borderless ``660×520`` Win11 DWM flyout with top search bar (``Ctrl+F``), left navigation sidebar, Drive-style connected cards (now with adaptive full-width orphan card layout), visual Light/Dark/System theme cards, and 10 live accent colors.
+          - **Native Rust + Tauri 2 Binary (~2.1 MB Portable)**: Zero Python/Qt runtime required, fast cold start, native Win32 ``ShellExecuteW`` Settings launch (no ``cmd.exe`` flash).
+          - **Full Bluetooth & Multi-Vendor TWS Support**: Core Audio ``KSPROPSETID_BtAudio`` instant connect + auto default audio switch, 4-layer battery fusion, persistent ``RfcommPool`` (incl. Winsock ``AF_BTH`` ch8/2 for Bose QC Earbuds), and native ANC for Huawei, Bose, Sony, Apple/Beats, Samsung, Soundcore, Fast Pair, and Xiaomi.
           "@
           $notesPath = "release\RELEASE_NOTES.md"
           Set-Content -Path $notesPath -Value $notes -Encoding UTF8
